@@ -1,0 +1,2 @@
+This directory is a standalone author contract and Lua event core.
+It contains no Defold rendering, private game rules or game assets.

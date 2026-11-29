@@ -1,0 +1,9 @@
+[project]
+title = Ironmoon Author reference contract (no Defold game)
+
+[display]
+width = 1280
+height = 832
+
+[world]
+zoom = 2

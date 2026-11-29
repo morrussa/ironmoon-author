@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ironmoon Author · Map &amp; Story Editor</title>
+    <link rel="icon" href="images/icon.png">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- First script: it records document and window input listeners for a popped-out editor window. -->
+    <script src="src/utils/PopoutBridge.js"></script>
+    <script src="src/ironmoon/Authoring.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Splash Screen -->
+        <div id="splash-screen" style="
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--color-bg-surface);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            flex-direction: column;
+        ">
+            <div style="color: var(--color-text); font-size: 24px; margin-bottom: 12px;">RPG Reactor · Map &amp; Story Editor</div>
+            <div data-i18n="app.loading" style="color: var(--color-text-muted); font-size: 14px;">Loading...</div>
+        </div>
+
+        <!-- HTML Menu Bar (replaces non-functional native menu on Linux) -->
+        <div id="html-menu-bar" style=" color: var(--color-text); border-bottom: 1px solid var(--color-border); display: flex; padding: 0; user-select: none; font-size: 13px; flex-shrink: 0;">
+            <div class="html-menu-item" data-menu="file" style="position: relative; padding: 8px 16px; cursor: pointer;">
+                <span data-i18n="menu.file">File</span>
+                <div class="html-submenu" id="submenu-file" style="display: none; position: absolute; top: 100%; left: 0; background-color: var(--color-bg-toolbar); color: var(--color-text); border: 1px solid var(--color-border); min-width: 240px; z-index: 10000; box-shadow: var(--shadow-popup);">
+                    <div class="html-menu-option" data-action="new-project" style="padding: 8px 16px; cursor: pointer; display: flex; justify-content: space-between; gap: 24px;"><span data-i18n="menu.newProject">New Project</span><span style="color: var(--color-text-muted);">Ctrl+N</span></div>
+                    <div class="html-menu-option" data-action="open-project" style="padding: 8px 16px; cursor: pointer; display: flex; justify-content: space-between; gap: 24px;"><span data-i18n="menu.openProject">Open Project</span><span style="color: var(--color-text-muted);">Ctrl+O</span></div>
+
+                    <div class="html-menu-option" data-action="save-project" style="padding: 8px 16px; cursor: pointer; display: flex; justify-content: space-between; gap: 24px;"><span data-i18n="toolbar.title.saveProject">Save Project</span><span style="color: var(--color-text-muted);">Ctrl+S</span></div>
+                    <div class="html-menu-option" data-action="save-project-as" style="padding: 8px 16px; cursor: pointer; display: flex; justify-content: space-between; gap: 24px;"><span data-i18n-text-source="Save Project As…">Save Project As…</span></div>
+                    <div class="html-menu-option" data-action="playtest" style="padding: 8px 16px; cursor: pointer; display: flex; justify-content: space-between; gap: 24px;"><span data-i18n="ironmoon.playtest">Local Defold Playtest</span><span style="color: var(--color-text-muted);">Ctrl+R</span></div>
+                    <div style="height: 1px; background: var(--color-border); margin: 4px 0;"></div>
+                    <div class="html-menu-option" data-action="close-project" data-i18n="menu.closeProject" style="padding: 8px 16px; cursor: pointer;">Close Project</div>
+                    <div style="height: 1px; background: var(--color-border); margin: 4px 0;"></div>
+                    <div class="html-menu-option" data-action="options" data-i18n="menu.options" style="padding: 8px 16px; cursor: pointer;">Options...</div>
+                    <div style="height: 1px; background: var(--color-border); margin: 4px 0;"></div>
+                    <div class="html-menu-option" data-action="exit" data-i18n="menu.exit" style="padding: 8px 16px; cursor: pointer;">Exit</div>
+                </div>
+            </div>
+            <div class="html-menu-item" data-menu="database" style="position: relative; padding: 8px 16px; cursor: pointer;">
+                <span data-i18n="menu.database">Database</span>
+                <div class="html-submenu rr-accent-scrollbar" id="submenu-database" style="display: none; position: absolute; top: 100%; left: 0; background-color: var(--color-bg-toolbar); color: var(--color-text); border: 1px solid var(--color-border); min-width: 200px; z-index: 10000; box-shadow: var(--shadow-popup);">
+                    <!-- The Database's sections (DatabaseEditorUI.NAV_SECTIONS), each opening its first page; its sidebar lists the pages. -->
+                    <div class="html-menu-option" data-db="actors" style="padding: 8px 16px; cursor: pointer;"><span>游戏内容引用</span></div>
+                    <div class="html-menu-option" data-db="tilesets" style="padding: 8px 16px; cursor: pointer;"><span data-i18n-text-source="World">World</span></div>
+                    <div class="html-menu-option" data-db="commonEvents" style="padding: 8px 16px; cursor: pointer;"><span data-i18n-text-source="Common Events">Common Events</span></div>
+                    <div class="html-menu-option" data-db="system1" style="padding: 8px 16px; cursor: pointer;"><span data-i18n-text-source="System">System</span></div>
+                </div>
+            </div>
+
+            <div class="html-menu-item" data-menu="tools" style="position: relative; padding: 8px 16px; cursor: pointer;">
+                <span data-i18n="menu.tools">Tools</span>
+                <div class="html-submenu" id="submenu-tools" style="display: none; position: absolute; top: 100%; left: 0; background-color: var(--color-bg-toolbar); color: var(--color-text); border: 1px solid var(--color-border); min-width: 200px; z-index: 10000; box-shadow: var(--shadow-popup);">
+                    <div class="html-menu-option" data-action="toggle-event-mode" data-i18n="menu.eventManager" style="padding: 8px 16px; cursor: pointer;">Event Manager</div>
+
+<div class="html-menu-option" data-action="resource-manager" data-i18n="menu.resourceManager" style="padding: 8px 16px; cursor: pointer;">Resource Manager</div>
+                    <div class="html-menu-option" data-action="audio-player" data-i18n="menu.audioPlayer" style="padding: 8px 16px; cursor: pointer;">♪ Audio Player</div>
+
+                </div>
+            </div>
+
+<div class="html-menu-item" data-menu="help" style="position: relative; padding: 8px 16px; cursor: pointer;">
+                <span data-i18n="menu.help">Help</span>
+                <div class="html-submenu" id="submenu-help" style="display: none; position: absolute; top: 100%; left: 0; background-color: var(--color-bg-toolbar); color: var(--color-text); border: 1px solid var(--color-border); min-width: 200px; z-index: 10000; box-shadow: var(--shadow-popup);">
+                    <div class="html-menu-option" data-action="devtools" data-i18n="menu.developerTools" style="padding: 8px 16px; cursor: pointer;">Developer Tools</div>
+                    <div style="height: 1px; background: var(--color-border); margin: 4px 0;"></div>
+                    <a class="html-menu-option external-link" href="https://rpgcatalyst.com" target="_blank" rel="noreferrer" data-i18n="about.catalyst" style="display: block; padding: 8px 16px; color: inherit; text-decoration: none;">RPG Catalyst Forums</a>
+                    <div style="height: 1px; background: var(--color-border); margin: 4px 0;"></div>
+                    <div class="html-menu-option" data-action="about" data-i18n="menu.about" style="padding: 8px 16px; cursor: pointer;">About RPG Reactor</div>
+                </div>
+            </div>
+            <button id="language-button" type="button" class="html-menu-option" data-action="options" title="Language" aria-label="Language" data-i18n-title="options.language" data-i18n-aria="options.language">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="display:block;pointer-events:none;">
+                    <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M3.8 12h16.4M12 3.5c2.1 2.4 3.2 5.2 3.2 8.5S14.1 18.1 12 20.5M12 3.5C9.9 5.9 8.8 8.7 8.8 12s1.1 6.1 3.2 8.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+                    <path d="M6.3 7.2h11.4M6.3 16.8h11.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+                    <path d="M17.4 5.1h4.1v3.5h-1.2l-1 1.3-1-1.3h-.9z" fill="var(--color-accent-bright)" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/>
+                </svg>
+                <span id="language-button-code" aria-hidden="true"></span>
+            </button>
+        </div>
+
+        <!-- Toolbar - only shown when project is loaded -->
+        <div id="toolbar" class="project-only" style="display: none;">
+            <button class="tool-button" data-action="new-project" title="New Project" data-i18n-title="toolbar.title.newProject"><img src="images/icon-new-project.png"></button>
+            <button class="tool-button" data-action="open-project" title="Open Project" data-i18n-title="toolbar.title.openProject"><img src="images/icon-open-project.png"></button>
+            <button class="tool-button" data-action="save" title="Save Project" data-i18n-title="toolbar.title.saveProject"><img src="images/icon-save.png"></button>
+            <div class="toolbar-separator"></div>
+            <button class="tool-button" id="undo-btn" data-action="undo" title="Undo (Ctrl+Z)" data-i18n-title="toolbar.title.undo" disabled><img src="images/icon-undo.svg" alt=""></button>
+            <button class="tool-button" id="redo-btn" data-action="redo" title="Redo (Ctrl+Y)" data-i18n-title="toolbar.title.redo" disabled><img src="images/icon-redo.svg" alt=""></button>
+            <div class="toolbar-separator"></div>
+            <button class="tool-button" data-action="playtest" title="Preview the selected map in an isolated game workspace; shipped exports and the default entry are unchanged." aria-label="Local Defold Playtest" data-i18n-title="ironmoon.playtestHint" data-i18n-aria="ironmoon.playtest"><img src="images/icon-playtest.png"></button>
+            <div class="toolbar-separator"></div>
+            <!-- Drawing Tools -->
+            <span class="toolbar-label" data-i18n="toolbar.tileset">Tileset:</span>
+            <button class="tool-button tool-draw-mode active" data-tool="pencil" title="Single Tile Tool" data-i18n-title="toolbar.title.singleTile"><img src="images/icon-single.svg" alt=""></button>
+            <button class="tool-button tool-draw-mode" data-tool="rectangle" title="Rectangular Area Tool" data-i18n-title="toolbar.title.rectangle"><img src="images/icon-area.svg" alt=""></button>
+            <button class="tool-button tool-draw-mode" data-tool="circle" title="Circular Area Tool (Alt: from the center)" data-i18n-title="toolbar.title.circle"><img src="images/icon-circular-area.svg" alt=""></button>
+            <button class="tool-button tool-draw-mode" data-tool="fill" title="Fill Tool" data-i18n-title="toolbar.title.fill"><img src="images/icon-fill.svg" alt=""></button>
+            <div class="toolbar-separator"></div>
+            <button class="tool-button" data-action="shadow-pen" title="Shadow Pen (Toggle shadows on tiles)" data-i18n-title="toolbar.title.shadowPen"><img src="images/icon-shadow-pen.svg" alt="" onerror="this.style.display='none';"></button>
+            <button class="tool-button" data-action="eraser" title="Erase Tiles (Layer-Aware)" data-i18n-title="toolbar.title.eraser"><img src="images/icon-erase.svg" alt="" onerror="this.style.display='none';"></button>
+            <div class="toolbar-separator"></div>
+            <!-- Layer Selection -->
+            <span class="toolbar-label" data-i18n="toolbar.layer">Layer:</span>
+            <button class="tool-button layer-mode active" data-layer="auto" title="Auto-Select Layer (Smart Stacking)" data-i18n-title="toolbar.title.autoLayer"><img src="images/icon-LA.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='LA';"></button>
+            <button class="tool-button layer-mode" data-layer="0" title="Layer 1" data-i18n-title="toolbar.title.layer1"><img src="images/icon-L1.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L1';"></button>
+            <button class="tool-button layer-mode" data-layer="1" title="Layer 2" data-i18n-title="toolbar.title.layer2"><img src="images/icon-L2.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L2';"></button>
+            <button class="tool-button layer-mode" data-layer="2" title="Layer 3" data-i18n-title="toolbar.title.layer3"><img src="images/icon-L3.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L3';"></button>
+            <button class="tool-button layer-mode" data-layer="3" title="Layer 4" data-i18n-title="toolbar.title.layer4"><img src="images/icon-L4.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L4';"></button>
+
+            <!-- Tools Section -->
+            <div class="toolbar-separator"></div>
+            <span class="toolbar-label" data-i18n="toolbar.tools">Tools:</span>
+            <button class="tool-button" id="toolbar-event-manager-btn" data-action="toggle-event-mode" title="Event Manager" data-i18n-title="toolbar.title.eventManager"><img src="images/icon-event.png" onerror="this.style.display='none'; this.parentElement.innerHTML='EV';"></button>
+
+            <button class="tool-button" id="toolbar-database-btn" data-action="open-database" title="Database" data-i18n-title="toolbar.title.database">
+                <img src="images/icon-database.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='DB';">
+            </button>
+
+            <button class="tool-button" id="toolbar-resource-manager-btn" data-action="resource-manager" title="Resource Manager" data-i18n-title="menu.resourceManager">
+                <img src="images/icon-resource-manager.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='RM';">
+            </button>
+            <button class="tool-button" data-action="audio-player" title="Audio Player" data-i18n-title="toolbar.title.audioPlayer"><img src="images/icon-speaker.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='♪';"></button>
+
+<!-- Forge Section -->
+            <div class="toolbar-separator"></div>
+
+<div class="toolbar-separator"></div>
+            <!-- Search everything (GlobalSearch.js): also Ctrl+Shift+F and Ctrl+P. A scanner lens: HUD ring, crosshair ticks, the Forge's spark. -->
+            <span class="toolbar-label" data-i18n="toolbar.search">Search:</span>
+            <button class="tool-button" id="global-search-btn" title="Search (Ctrl+Shift+F)" aria-label="Search">
+                <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                    <defs>
+                        <linearGradient id="rr-gs-btn-gold" x1="5" y1="15" x2="51" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3a0"/><stop offset=".3" stop-color="#ffd529"/><stop offset=".72" stop-color="#f08a0c"/><stop offset="1" stop-color="#a94d08"/></linearGradient>
+                        <radialGradient id="rr-gs-btn-glass" cx="22" cy="22" r="20" gradientUnits="userSpaceOnUse"><stop stop-color="#e9fdff"/><stop offset=".35" stop-color="#5fe0ff"/><stop offset=".8" stop-color="#1563d6"/><stop offset="1" stop-color="#0a2a7a"/></radialGradient>
+                        <radialGradient id="rr-gs-btn-spark"><stop stop-color="#fff"/><stop offset=".28" stop-color="#fffbd5"/><stop offset=".62" stop-color="#ffd529"/><stop offset="1" stop-color="#d7318f"/></radialGradient>
+                    </defs>
+                    <path d="M37 40l5-5 17 15c1.5 1.4 1.5 3.6 0 5l-1 1c-1.4 1.5-3.6 1.5-5 0z" fill="url(#rr-gs-btn-gold)" stroke="#010718" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M47 45l5 5" stroke="#072b95" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="24" cy="24" r="18" fill="url(#rr-gs-btn-glass)" stroke="#010718" stroke-width="4.5"/>
+                    <circle cx="24" cy="24" r="13" fill="none" stroke="#ffd529" stroke-width="3" stroke-dasharray="15.4 5" transform="rotate(-38 24 24)"/>
+                    <path d="M24 17v3M24 28v3M17 24h3M28 24h3" stroke="#e9fdff" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M14 18a11 11 0 0 1 6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                    <path d="M52 2c1.2 4.3 3 6.4 7 7.4-4 1-5.8 3.1-7 7.4-1.2-4.3-3-6.4-7-7.4 4-1 5.8-3.1 7-7.4z" fill="url(#rr-gs-btn-spark)" stroke="#d7318f" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div id="main-content">
+            <!-- Welcome Screen - shown when no project is loaded -->
+            <div id="welcome-screen">
+                <div class="welcome-content">
+                    <h1>RPG Reactor</h1>
+
+                    <p class="welcome-tagline">
+                         <span>2D 地图 · 剧情事件 · 演出</span>
+                    </p>
+
+                    <div class="welcome-actions">
+                        <button class="welcome-button rr-button-primary" data-action="new-project">
+                            <span data-i18n="menu.newProject">New Project</span>
+                        </button>
+                        <button class="welcome-button rr-button" data-action="open-project">
+                            <span data-i18n="menu.openProject">Open Project</span>
+                        </button>
+                    </div>
+
+                    <div class="welcome-cards" style="grid-template-columns: 1fr; max-width: 640px; margin-inline: auto;">
+                        <section class="welcome-card welcome-getting-started">
+                            <h2>从地图开始创作</h2>
+                            <ul>
+                                <li>打开或新建工程，绘制地图并放置人物、对话和交互。</li>
+                                <li>Ctrl+S 保存编辑；Ctrl+R 从当前地图试玩。</li>
+                                <li>角色、道具和战斗通过「游戏内容引用」选择；游戏内容更新后点击「刷新游戏引用」。</li>
+                                <li>每 5 秒保留未保存编辑的恢复副本，完成编辑后仍需保存工程。</li>
+                            </ul>
+                        </section>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor UI - only shown when project is loaded -->
+            <div id="editor-ui" class="project-only" style="display: none; flex: 1; display: none;">
+                <!-- Sidebar -->
+                <div id="sidebar">
+                    <!-- Tileset Palette Section -->
+                    <div class="sidebar-section resizable-section" id="tileset-palette-section" style="display: none; flex: 2; min-height: 150px;">
+                        <div class="sidebar-header" data-i18n="sidebar.tilesetPalette">Tileset Palette</div>
+                        <div class="sidebar-content" id="tileset-palette-content" style="padding: 0; overflow: hidden; min-height: 0; display: flex; flex-direction: column;">
+                            <!-- Tileset palette viewer will be initialized here -->
+                        </div>
+                    </div>
+                    <div class="resize-handle" data-target="tileset-palette-section" style="display: none;"></div>
+
+                    <!-- Events Section -->
+                    <div class="sidebar-section resizable-section" id="events-section" style="display: none; flex: 1; min-height: 100px;">
+                        <div class="sidebar-header" data-i18n="sidebar.events">Events</div>
+                        <div class="sidebar-content rr-accent-scrollbar" id="events-list" style="overflow-y: auto; padding: 4px 6px; min-height: 0;">
+                            <div class="tree-item" data-i18n="sidebar.noEvents" style="color: var(--color-text-muted);">No events on this map</div>
+                        </div>
+                    </div>
+                    <div class="resize-handle" data-target="events-section" style="display: none;"></div>
+
+                    <div class="sidebar-section resizable-section" id="maps-section" style="flex: 1; min-height: 100px; display: flex; flex-direction: column;">
+                        <div class="sidebar-header" data-i18n="sidebar.maps">Maps</div>
+                        <div style="display: flex; background-color: var(--color-bg-list-item); border-bottom: 1px solid var(--color-border);">
+                            <div id="map-tree-tab" class="map-tab active" data-i18n="sidebar.mapTree" style="flex: 1; padding: 6px 12px; text-align: center; cursor: pointer; font-size: 12px; border-right: 1px solid var(--color-border); background-color: var(--color-bg-surface); color: var(--color-text);">Map Tree</div>
+                            <div id="quick-access-tab" class="map-tab" data-i18n="sidebar.quickAccess" style="flex: 1; padding: 6px 12px; text-align: center; cursor: pointer; font-size: 12px; background-color: var(--color-bg-list-item); color: var(--color-text-muted);">Quick Access</div>
+                        </div>
+                        <div class="sidebar-content rr-accent-scrollbar" id="maps-list" style="overflow-y: auto; flex: 1;">
+                            <div class="tree-item" data-i18n="sidebar.noMaps">No maps yet</div>
+                        </div>
+                        <div class="sidebar-content rr-accent-scrollbar" id="quick-access-list" style="overflow-y: auto; flex: 1; display: none;">
+                            <div class="tree-item" data-i18n="sidebar.noQuickAccessMaps">No quick access maps yet</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workspace -->
+                <div id="workspace">
+                    <div id="workspace-tabs">
+                        <!-- Map Info (populated when map is loaded) -->
+                        <div id="map-info-content">
+                            <div id="map-info-left">
+                                <span class="map-info-item"><span data-i18n="workspace.map">Map</span> <span class="map-info-value" id="map-id">---</span>: <span class="map-info-value" id="map-name" data-i18n="workspace.noMapLoaded">No Map Loaded</span></span>
+                                <span class="map-info-item">(<span class="map-info-value" id="map-dimensions">-- x --</span>)</span>
+                            </div>
+                            <div id="map-info-right">
+                                <label class="map-info-item map-autotile-animation" title="Toggle A1 Autotile Animation" data-i18n-title="toolbar.title.animateAutotiles">
+                                    <input id="map-autotile-animation" type="checkbox" checked aria-label="Toggle A1 Autotile Animation" data-i18n-aria="toolbar.title.animateAutotiles">
+                                    <span>A1</span>
+                                </label>
+                                <label class="map-info-item map-grid" title="Show the tile grid" data-i18n-title="toolbar.title.showGrid">
+                                    <input id="map-grid" type="checkbox" aria-label="Show the tile grid" data-i18n-aria="toolbar.title.showGrid">
+                                    <span data-i18n="workspace.grid">Grid</span>
+                                </label>
+                                <label class="map-info-item map-passage" title="显示二维通行：X 表示阻挡，边线表示单向限制。">
+                                    <input id="map-passage" type="checkbox" aria-label="Show 2D passability">
+                                    <span data-i18n="workspace.passage">Passage</span>
+                                </label>
+
+<label class="map-info-item map-surround-view" title="Show what lies past the map's border" data-i18n-title="toolbar.title.surroundings">
+                                    <input id="map-surround-view" type="checkbox" checked aria-label="Show what lies past the map's border" data-i18n-aria="toolbar.title.surroundings">
+                                    <span data-i18n="workspace.surroundings">Surroundings</span>
+                                </label>
+                                <span class="map-info-item map-zoom-controls" role="group" aria-label="地图缩放">
+                                    <button type="button" id="map-zoom-out" title="缩小" aria-label="缩小地图">−</button>
+                                    <span class="map-info-value" id="map-zoom" aria-live="polite">100%</span>
+                                    <button type="button" id="map-zoom-in" title="放大" aria-label="放大地图">+</button>
+                                    <button type="button" id="map-zoom-reset" title="恢复游戏默认探索比例（100%）" aria-label="恢复地图原比例">原比例</button>
+                                </span>
+                                <span class="map-info-item">(<span class="map-info-value" id="map-coordinates">--,--</span>)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <nav id="ironmoon-story-tools" hidden aria-label="编辑模式与作者工具"></nav>
+                    <details id="ironmoon-workflow-status" hidden>
+                        <summary style="cursor:pointer;">正式导出：未检查</summary>
+                        <div class="workflow-status-popover">
+                        <div data-workflow-details style="white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 0;line-height:1.6;"></div>
+                        <button type="button" class="rr-btn-secondary" style="margin-bottom:6px;">刷新导出状态</button>
+                        </div>
+                    </details>
+                    <div id="map-stage">
+                        <div id="canvas-container" class="rr-dark-surface"></div>
+                        <aside id="map-side-dock" hidden></aside>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Editor Modal -->
+    <div id="event-editor-modal" class="rr-modal-overlay" style="display: none; z-index: 10000;">
+        <div class="rr-modal" style="width: 95%; max-width: 1400px; height: 97%; max-height: 1000px; border-color: rgba(255, 255, 255, 0.22);">
+            <div class="rr-modal-header">
+                <div class="rr-modal-title" data-i18n="modal.eventEditor">Event Editor</div>
+                <button type="button" id="event-editor-close-btn" class="rr-modal-close">&times;</button>
+            </div>
+            <div id="event-editor-content" class="rr-modal-body" style="flex: 1; min-height: 0; overflow: hidden; padding: 12px;"></div>
+            <div class="rr-modal-footer">
+                <button type="button" id="event-editor-cancel-btn" class="rr-button-danger" data-i18n="common.cancel">Cancel</button>
+                <button type="button" id="event-editor-apply-btn" class="rr-btn-secondary" data-i18n="common.apply">Apply</button>
+                <button type="button" id="event-editor-ok-btn" class="rr-button-primary" data-i18n="common.ok">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Properties Modal -->
+    <div id="map-properties-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); display: none; justify-content: center; align-items: center; z-index: 10000;">
+        <div style="background-color: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: 8px; width: min(96vw, 1150px); max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);">
+            <div style="background-color: var(--color-bg-toolbar); padding: 10px 16px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; border-radius: 8px 8px 0 0;">
+                <div style="font-size: 15px; font-weight: 600; color: var(--color-text);" id="map-properties-title">Map Properties</div>
+                <button id="map-properties-close-btn" style="background: none; border: none; color: var(--color-text); font-size: 24px; cursor: pointer; padding: 0; line-height: 1; transition: color 0.15s;">&times;</button>
+            </div>
+            <div style="flex: 0 1 auto; overflow-y: auto; padding: 16px;">
+                <!-- auto-fit lets the panels reflow to 1, 2 or 3 columns with the
+                     window; align-items:start stops short panels stretching to match
+                     the tallest one and leaving dead space underneath. -->
+                <!-- CSS columns rather than grid: grid aligns rows, so a tall panel
+                     forces empty space beside every shorter one. Columns pack and
+                     balance instead, and the count follows the window width. -->
+                <div class="map-props-columns">
+                        <!-- General Settings Section -->
+                        <div class="map-props-card">
+                            <div class="lit-section-header map-props-card-header" data-i18n="mapProps.general">General Settings</div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                                <div>
+                                    <label class="map-props-label" style="display: block; margin-bottom: 3px;" data-i18n="mapProps.mapName">Map Name:</label>
+                                    <input type="text" id="map-name-input" style="width: 100%; padding: 5px 6px; background-color: var(--color-bg-input); border: 1px solid var(--color-border-input); color: var(--color-text); border-radius: 3px; font-size: 12px;">
+                                </div>
+                                <div>
+                                    <label class="map-props-label" style="display: block; margin-bottom: 3px;" data-i18n="mapProps.displayName">Display Name:</label>
+                                    <input type="text" id="map-display-name-input" style="width: 100%; padding: 5px 6px; background-color: var(--color-bg-input); border: 1px solid var(--color-border-input); color: var(--color-text); border-radius: 3px; font-size: 12px;">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                                <div>
+                                    <label class="map-props-label" style="display: block; margin-bottom: 3px;" data-i18n="mapProps.tileset">Tileset:</label>
+                                    <select id="map-tileset-select" style="width: 100%; min-height: 26px; padding: 5px 6px; background-color: var(--color-bg-input); border: 1px solid var(--color-border-input); color: var(--color-text); border-radius: 3px; font-size: 12px;">
+                                        <option value="1">Tileset 1</option>
+                                    </select>
+                                </div>
+
+                            </div>
+
+                            <div style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+                                <div id="map-resize-anchor-row" style="display: none; flex: 0 0 auto;">
+                                    <label class="map-props-label" style="display: block; margin-bottom: 3px;" data-i18n="mapProps.anchor">Anchor:</label>
+                                    <div id="map-resize-anchor" style="display: grid; grid-template-columns: repeat(3, 24px); grid-template-rows: repeat(3, 24px); gap: 2px;">
+                                        <button type="button" class="map-anchor-cell" data-anchor="top-left" title="Top-Left" data-i18n-title="mapProps.anchorTopLeft">↖</button>
+                                        <button type="button" class="map-anchor-cell" data-anchor="top" title="Top" data-i18n-title="mapProps.anchorTop">↑</button>
+                                        <button type="button" class="map-anchor-cell" data-anchor="top-right" title="Top-Right" data-i18n-title="mapProps.anchorTopRight">↗</button>
+                                        <button type="button" class="map-anchor-cell" data-anchor="left" title="Left" data-i18n-title="mapProps.anchorLeft">←</button>
+                                        <button type="button" class="map-anchor-cell" data-anchor="center" title="Center" data-i18n-title="mapProps.anchorCenter">✦</button>
+                                        <button type="button" class="map-anchor-cell" data-anchor="right" title="Right" data-i18n-title="mapProps.anchorRight">→</button>
+                                        <button type="button" class="map-anchor-cell" data-anchor="bottom-left" title="Bottom-Left" data-i18n-title="mapProps.anchorBottomLeft">↙</button>
+                                        <button type="button" class="map-anchor-cell" data-anchor="bottom" title="Bottom" data-i18n-title="mapProps.anchorBottom">↓</button>
+                                        <button type="button" class="map-anchor-cell" data-anchor="bottom-right" title="Bottom-Right" data-i18n-title="mapProps.anchorBottomRight">↘</button>
+                                    </div>
+                                </div>
+                                <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+                                    <div>
+                                        <label class="map-props-label" style="display: block; margin-bottom: 3px;"><span data-i18n="mapProps.width">Width:</span> (X)</label>
+                                        <div class="rr-number-stepper"><input class="rr-number-stepper-input" style="flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 5px 6px; border: 0; background: transparent; color: var(--color-text); font-size: 12px;" type="number" id="map-width-input" min="1" max="512" step="1" value="17" title="1-512 tiles" data-i18n-title="mapProps.sizeRange"><div class="rr-number-stepper-buttons"><button type="button" tabindex="-1" data-map-props-step="1" data-target="map-width-input" aria-label="+">&#9650;</button><button type="button" tabindex="-1" data-map-props-step="-1" data-target="map-width-input" aria-label="-">&#9660;</button></div></div>
+                                    </div>
+                                    <div>
+                                        <label class="map-props-label" style="display: block; margin-bottom: 3px;"><span data-i18n="mapProps.height">Length:</span> (Y)</label>
+                                        <div class="rr-number-stepper"><input class="rr-number-stepper-input" style="flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 5px 6px; border: 0; background: transparent; color: var(--color-text); font-size: 12px;" type="number" id="map-height-input" min="1" max="512" step="1" value="13" title="1-512 tiles" data-i18n-title="mapProps.sizeRange"><div class="rr-number-stepper-buttons"><button type="button" tabindex="-1" data-map-props-step="1" data-target="map-height-input" aria-label="+">&#9650;</button><button type="button" tabindex="-1" data-map-props-step="-1" data-target="map-height-input" aria-label="-">&#9660;</button></div></div>
+                                    </div>
+                                    <div>
+                                        <label class="map-props-label" style="display: block; margin-bottom: 3px;" data-i18n="mapProps.encounterSteps">Encounter Steps:</label>
+                                        <div class="rr-number-stepper"><input class="rr-number-stepper-input" style="flex: 1; min-width: 0; width: 100%; box-sizing: border-box; padding: 5px 6px; border: 0; background: transparent; color: var(--color-text); font-size: 12px;" type="number" id="map-encounter-steps-input" min="1" max="999" value="30"><div class="rr-number-stepper-buttons"><button type="button" tabindex="-1" data-map-props-step="1" data-target="map-encounter-steps-input" aria-label="+">&#9650;</button><button type="button" tabindex="-1" data-map-props-step="-1" data-target="map-encounter-steps-input" aria-label="-">&#9660;</button></div></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="map-resize-anchor-hint" style="display: none; font-size: 11px; color: var(--color-text-muted); line-height: 1.5; margin-bottom: 8px;"></div>
+
+                            <div style="margin-bottom: 8px;">
+                                <label class="map-props-label" style="display: flex; align-items: center; cursor: pointer;">
+                                    <input type="checkbox" id="map-autoplay-bgm-checkbox" style="margin-right: 6px;">
+                                    <span data-i18n="mapProps.autoplayBgm">Autoplay BGM</span>
+                                </label>
+                                <div id="map-bgm-picker" style="display: none; margin-top: 6px; padding: 6px; background-color: var(--color-bg-panel); border: 1px solid var(--color-border); border-radius: 3px;">
+                                    <!-- The track and its levels are chosen in the audio picker,
+                                         which also plays it; this row only shows the choice. -->
+                                    <div style="display: flex; gap: 6px; align-items: center;">
+                                        <div id="map-bgm-track" title="Choose a track" data-i18n-title="mapProps.trackHint" style="flex: 1; min-width: 0; padding: 5px 6px; background-color: var(--color-bg-input); border: 1px solid var(--color-border-input); color: var(--color-text); border-radius: 3px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;"></div>
+                                        <button type="button" id="map-bgm-choose-btn" class="map-props-btn primary" style="flex: 0 0 auto; padding: 5px 12px; font-size: 12px;" data-i18n="mapProps.choose">Choose…</button>
+                                    </div>
+                                    <div id="map-bgm-levels" style="font-size: 11px; color: var(--color-text-muted); margin-top: 4px; min-height: 12px;"></div>
+                                    <!-- The sequence is chosen in the same picker, in a row above the
+                                         tracks, as battle music is; the track stays its fallback. This
+                                         pane holds what belongs to the chosen sequence. -->
+
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 8px;">
+                                <label class="map-props-label" style="display: flex; align-items: center; cursor: pointer;">
+                                    <input type="checkbox" id="map-autoplay-bgs-checkbox" style="margin-right: 6px;">
+                                    <span data-i18n="mapProps.autoplayBgs">Autoplay BGS</span>
+                                </label>
+                                <div id="map-bgs-picker" style="display: none; margin-top: 6px; padding: 6px; background-color: var(--color-bg-panel); border: 1px solid var(--color-border); border-radius: 3px;">
+                                    <!-- The track and its levels are chosen in the audio picker,
+                                         which also plays it; this row only shows the choice. -->
+                                    <div style="display: flex; gap: 6px; align-items: center;">
+                                        <div id="map-bgs-track" title="Choose a track" data-i18n-title="mapProps.trackHint" style="flex: 1; min-width: 0; padding: 5px 6px; background-color: var(--color-bg-input); border: 1px solid var(--color-border-input); color: var(--color-text); border-radius: 3px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;"></div>
+                                        <button type="button" id="map-bgs-choose-btn" class="map-props-btn primary" style="flex: 0 0 auto; padding: 5px 12px; font-size: 12px;" data-i18n="mapProps.choose">Choose…</button>
+                                    </div>
+                                    <div id="map-bgs-levels" style="font-size: 11px; color: var(--color-text-muted); margin-top: 4px; min-height: 12px;"></div>
+                                </div>
+                            </div>
+
+</div>
+
+                        <!-- Encounters Section -->
+                        <div class="map-props-card">
+                            <div class="lit-section-header map-props-card-header">
+                                <span data-i18n="mapProps.encounters">Encounters</span>
+                                <button id="map-add-encounter-btn" class="map-props-btn primary" style="padding: 3px 12px; font-size: 11px;" data-i18n="mapProps.add">Add</button>
+                            </div>
+
+                            <div style="margin-bottom: 6px;">
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 2fr auto; gap: 6px; padding: 4px 6px; background-color: var(--color-bg-surface); border-radius: 3px; font-size: 11px; color: var(--color-text-muted); font-weight: 600;">
+                                    <div data-i18n="mapProps.troop">Troop</div>
+                                    <div data-i18n="mapProps.weight">Weight</div>
+                                    <div data-i18n="mapProps.range">Range</div>
+                                    <div style="width: 20px;"></div>
+                                </div>
+                            </div>
+
+                            <div id="map-encounters-list" style="max-height: 300px; overflow-y: auto;">
+                                <!-- Encounter rows will be added here dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Battleback Section -->
+
+<!-- Parallax Background Section -->
+                        <div class="map-props-card">
+                            <div class="lit-section-header map-props-card-header" data-i18n="mapProps.parallax">Parallax Background</div>
+
+                            <div style="margin-bottom: 8px;">
+                                <label class="map-props-label" style="display: block; margin-bottom: 3px;" data-i18n="mapProps.image">Image:</label>
+                                <div style="display: flex; gap: 6px; align-items: stretch;">
+                                    <select id="map-parallax-image-select" style="flex: 1; min-width: 0; padding: 5px 6px; background-color: var(--color-bg-input); border: 1px solid var(--color-border-input); color: var(--color-text); border-radius: 3px; font-size: 12px;">
+                                        <option value="" data-i18n="common.none">(None)</option>
+                                    </select>
+                                    <button class="map-props-btn primary" style="flex: 0 0 auto; padding: 5px 12px; font-size: 12px;" id="map-parallax-browse-btn" type="button" title="Preview and choose a parallax image" data-i18n-title="mapProps.parallaxBrowseHint" data-i18n="mapProps.browse">Browse…</button>
+                                </div>
+                                <!-- A parallax is the map's picture: it is chosen by looking at
+                                     it, not by reading a filename off a list. The thumbnail is
+                                     the current choice, and clicking it opens the same picker
+                                     the button does. -->
+                                <div id="map-parallax-preview" style="margin-top: 6px; display: none; border: 1px solid var(--color-border); border-radius: 3px; background-color: var(--color-bg-deep); padding: 4px; cursor: pointer;" title="Click to choose a different parallax" data-i18n-title="mapProps.parallaxPreviewHint">
+                                    <img id="map-parallax-preview-img" alt="" style="display: block; width: 100%; max-height: 110px; object-fit: contain; image-rendering: pixelated;">
+                                    <div id="map-parallax-preview-caption" style="font-size: 11px; color: var(--color-text-muted); text-align: center; margin-top: 3px;"></div>
+                                </div>
+                            </div>
+
+<div>
+                                <label class="map-props-label" style="display: flex; align-items: center; cursor: pointer;">
+                                    <input type="checkbox" id="map-parallax-show-checkbox" style="margin-right: 6px;">
+                                    <span data-i18n="mapProps.showInEditor">Show in Editor</span>
+                                </label>
+                            </div>
+                        </div>
+
+
+                        <!-- Note Section -->
+                        <div class="map-props-card" style="flex: 1;">
+                            <div class="lit-section-header map-props-card-header" data-i18n="mapProps.note">Note</div>
+                            <textarea id="map-note-textarea" style="width: 100%; height: 150px; min-height: 90px; padding: 6px; background-color: var(--color-bg-input); border: 1px solid var(--color-border-input); color: var(--color-text); border-radius: 3px; font-size: 11px; font-family: 'Consolas', 'Monaco', monospace; resize: vertical;"></textarea>
+                        </div>
+                    </div>
+                </div>
+            <div style="background-color: var(--color-bg-toolbar); padding: 12px 16px; border-top: 1px solid var(--color-border); display: flex; justify-content: flex-end; gap: 8px; border-radius: 0 0 8px 8px;">
+                <button id="map-properties-cancel-btn" class="map-props-btn" data-i18n="common.cancel">Cancel</button>
+                <button id="map-properties-ok-btn" class="map-props-btn primary" data-i18n="common.ok">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Database Viewer Modal -->
+    <div id="database-viewer">
+        <div class="database-window">
+            <div class="database-header">
+                <div class="database-title" data-i18n="menu.database">Database</div>
+                <button class="database-close" id="database-close-btn">×</button>
+            </div>
+            <div class="database-content">
+                <div class="database-navigation" id="database-navigation"></div>
+                <div class="database-main-content">
+                    <div class="database-entries-content">
+                        <div id="database-list-panel">
+                            <div class="database-section-title" id="database-viewer-title" data-i18n="dbView.selectCategory">Select a category</div>
+                            <div class="database-list" id="database-list"></div>
+                        </div>
+                        <div class="database-detail" id="database-detail">
+                            <p style="color: var(--color-text-muted); text-align: center; margin-top: 100px;" data-i18n="dbView.selectEntry">Select an entry from the list</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="database-footer" id="database-footer">
+                <button class="database-footer-btn" id="database-cancel-btn" data-i18n="common.cancel">Cancel</button>
+                <button class="database-footer-btn" id="database-apply-btn" data-i18n="common.apply">Apply</button>
+                <button class="database-footer-btn rr-button-primary" id="database-ok-btn" data-i18n="common.ok">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Picker Modal -->
+    <!-- Above every other modal, at 10001. The picker is always opened *from*
+         something, and until the map properties dialog gained a parallax
+         browser everything that opened it happened to be below 1001 — so it
+         opened behind that dialog, having plainly been asked to open, with no
+         way to tell it had. -->
+    <div id="image-picker-modal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.8); display: none; justify-content: center; align-items: center; z-index: 10001;">
+        <div style="background-color: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: 8px; width: 90%; max-width: 900px; height: 80%; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);">
+            <div style="background-color: var(--color-bg-toolbar); padding: 12px 16px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; border-radius: 8px 8px 0 0;">
+                <div id="image-picker-title" style="font-size: 16px; font-weight: 600; color: var(--color-text);" data-i18n="imgPick.title">Select Image</div>
+                <button id="image-picker-close-btn" style="background: none; border: none; color: var(--color-text-muted); font-size: 24px; cursor: pointer; padding: 0; width: 30px; height: 30px; line-height: 1;">×</button>
+            </div>
+            <div style="flex: 1; display: flex; overflow: hidden;">
+                <div id="image-picker-list" style="width: 300px; background-color: var(--color-bg-list-item); border-right: 1px solid var(--color-border); overflow-y: auto;"></div>
+                <div id="image-picker-preview" style="flex: 1; padding: 20px; overflow-y: auto; background-color: var(--color-bg-menubar); display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <p style="color: var(--color-text-muted); text-align: center;" data-i18n="imgPick.hint">Select an image to preview</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="about-modal" class="modal rr-modal-overlay">
+        <div class="modal-content rr-modal rr-about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
+            <div class="modal-header rr-modal-header">
+                <h2 id="about-modal-title" class="rr-modal-title">About Ironmoon Author</h2>
+                <button type="button" class="modal-close rr-modal-close" id="about-modal-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body rr-modal-body rr-about-body">
+                <div class="rr-about-overview">
+                    <img class="rr-about-logo" src="images/logo.png" alt="RPG Reactor" width="112" height="112" onerror="this.style.display='none'">
+                    <div class="rr-about-summary">
+                        <h3>Ironmoon Author v0.1.0</h3>
+                        <p>A focused 2D map, event and story presentation editor.</p>
+                        <p class="rr-about-compatibility">
+                            Developer preview with a Lua event core. Graphical Playtest requires a connected game.
+                            Derived from RPG Reactor v0.99.6 by Psychronic; original licenses and credits are retained.
+                        </p>
+                    </div>
+                </div>
+                <section class="rr-about-links" aria-labelledby="about-links-title">
+                    <h3 id="about-links-title">Project and upstream</h3>
+                    <div class="rr-about-link-grid">
+                        <a class="external-link" href="https://github.com/morrussa/ironmoon-author" target="_blank" rel="noreferrer">Ironmoon Author source and issues</a>
+                        <a class="external-link" href="https://github.com/Psychronic-Games/RPGReactor" target="_blank" rel="noreferrer">RPG Reactor — original upstream</a>
+                    </div>
+                </section>
+            </div>
+            <div class="rr-modal-footer rr-about-footer">
+                <span data-i18n="about.license">License: MIT</span>
+                <button type="button" class="rr-button-primary" data-about-close>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plugin Manager Modal -->
+    <div id="plugin-manager-modal" style="display: none;"></div>
+
+    <!-- Resource Manager Modal -->
+    <div id="resource-manager-modal" style="display: none;"></div>
+
+    <!-- Audio Player Modal -->
+    <div id="audio-player-modal" class="modal">
+        <div class="modal-content rr-audio-window">
+            <div class="modal-header">
+                <h2 data-i18n="modal.audioPlayer">♪ Audio Player</h2>
+                <button type="button" class="modal-close" title="Close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Audio Type Tabs -->
+                <div style="display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 2px solid var(--color-border);">
+                    <button class="audio-tab active" data-type="bgm" data-i18n="audio.bgm">BGM (Music)</button>
+                    <button class="audio-tab" data-type="bgs" data-i18n="audio.bgs">BGS (Ambient)</button>
+                    <button class="audio-tab" data-type="me" data-i18n="audio.me">ME (Jingles)</button>
+                    <button class="audio-tab" data-type="se" data-i18n="audio.se">SE (Effects)</button>
+                </div>
+
+                <!-- Player Info -->
+                <div class="audio-player-info" id="audio-player-info">
+                    <img class="track-art track-art-large" id="current-track-art" alt="" draggable="false">
+                    <div class="audio-player-info-text">
+                        <div class="current-track" id="current-track-name" data-i18n="audio.noTrackSelected">No track selected</div>
+                        <div class="track-time" id="track-time">0:00 / 0:00</div>
+                        <div class="track-preview-hold" id="track-preview-hold" role="status" hidden></div>
+                    </div>
+                </div>
+
+                <!-- Seek Slider -->
+                <div style="display: flex; align-items: center; gap: 8px; margin: 12px 0;">
+                    <span style="color: var(--color-text); font-size: 11px; min-width: 35px;" id="seek-current-time">0:00</span>
+                    <input type="range" class="audio-control-slider" id="seek-slider" min="0" max="100" step="0.1" value="0" style="flex: 1; cursor: pointer;">
+                    <span style="color: var(--color-text); font-size: 11px; min-width: 35px;" id="seek-duration">0:00</span>
+                </div>
+
+                <!-- Playback + Level Controls -->
+                <div class="audio-player-controls">
+                    <button class="audio-player-button" id="btn-play" disabled title="Play" data-i18n-title="audio.play">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <button class="audio-player-button" id="btn-pause" disabled title="Pause" data-i18n-title="audio.pause">
+                        <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    </button>
+                    <button class="audio-player-button" id="btn-stop" disabled title="Stop" data-i18n-title="audio.stop">
+                        <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+                    </button>
+                    <button class="audio-player-button" id="btn-loop" title="Loop: Off" data-i18n-title="audio.loopOff">
+                        <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+                    </button>
+                    <div class="audio-inline-control">
+                        <label data-i18n="audio.volume" for="volume-slider">Volume</label>
+                        <input type="range" class="audio-control-slider" id="volume-slider" min="0" max="100" value="80">
+                        <span id="volume-value">80%</span>
+                    </div>
+                    <div class="audio-inline-control">
+                        <label data-i18n="audio.pitch" for="pitch-slider">Pitch</label>
+                        <input type="range" class="audio-control-slider" id="pitch-slider" min="50" max="150" value="100">
+                        <span id="pitch-value">100%</span>
+                    </div>
+                    <div class="audio-inline-control">
+                        <label data-i18n="audio.pan" for="pan-slider">Pan</label>
+                        <input type="range" class="audio-control-slider" id="pan-slider" min="-100" max="100" value="0">
+                        <span id="pan-value" data-i18n="audio.center">Center</span>
+                    </div>
+                </div>
+
+                <!-- Track List -->
+                <div id="audio-track-list-container" style="display: flex; min-height: 200px; border: 1px solid var(--color-border-input); border-radius: 4px; margin-top: 16px; overflow: hidden;">
+                    <!-- Alphabet Tabs -->
+                    <div id="audio-alphabet-tabs" class="audio-scroll" style="width: 52px; background-color: var(--color-bg-list-item); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 0px; overflow-y: auto; padding: 2px 2px;">
+                        <!-- Tabs will be populated by JavaScript -->
+                    </div>
+                    <!-- Track List -->
+                    <div id="audio-track-list" class="audio-scroll" style="background: var(--color-bg-surface); flex: 1; overflow-y: auto;">
+                        <p data-i18n="audio.loadProjectFirst" style="color: var(--color-text-muted); padding: 20px; text-align: center;">Please load a project first</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (typeof PIXI === 'undefined') {
+            try {
+                const fs = require('fs');
+                const path = require('path');
+                const appDir = path.dirname(decodeURIComponent(window.location.pathname));
+                const candidates = [
+                    path.join(appDir, 'runtime', 'libs', 'pixi.js'),
+                    path.join(process.cwd(), '..', 'runtime', 'libs', 'pixi.js'),
+                    path.join(process.cwd(), 'runtime', 'libs', 'pixi.js'),
+                    path.join(process.cwd(), 'package.nw', 'runtime', 'libs', 'pixi.js')
+                ];
+
+                for (const candidate of candidates) {
+                    if (!fs.existsSync(candidate)) continue;
+
+                    const script = document.createElement('script');
+                    script.text = fs.readFileSync(candidate, 'utf8') + `\n//# sourceURL=file://${candidate.replace(/\\/g, '/')}`;
+                    document.head.appendChild(script);
+                    if (typeof PIXI !== 'undefined') break;
+                }
+            } catch (error) {
+                console.error('Failed to load PixiJS fallback:', error);
+            }
+        }
+    </script>
+    <script>
+        if (typeof PIXI === 'undefined') {
+            throw new Error('PixiJS failed to load. Keep runtime/libs/pixi.js beside the editor source or run npm install in editor/.');
+        }
+
+        // Define __dirname for Effekseer compatibility in NW.js
+        if (typeof __dirname === 'undefined') {
+            window.__dirname = typeof process !== 'undefined' && process.cwd ? process.cwd() : '.';
+        }
+    </script>
+
+    <!-- Performance profiler -->
+    <script src="src/utils/ThemeColors.js"></script>
+    <script src="src/utils/NumberSteppers.js"></script>
+
+<script src="src/utils/HtmlEscape.js"></script>
+    <script src="src/utils/DataLimits.js"></script>
+    <script src="src/utils/ParamNames.js"></script>
+    <script src="src/utils/JsonFiles.js"></script>
+    <script src="src/utils/EncryptedAssets.js"></script>
+    <script src="src/utils/AssetFiles.js"></script>
+    <script src="src/utils/IconCodes.js"></script>
+    <script src="src/utils/MessageBoxes.js"></script>
+    <script src="src/utils/TextCodes.js"></script>
+
+<script src="src/utils/Windowskin.js"></script>
+    <script src="src/utils/ColorPickerModal.js"></script>
+    <script src="src/utils/TextCodeMenu.js"></script>
+    <script src="src/database/DatabaseTextCodes.js"></script>
+    <script src="src/utils/AudioCoverArt.js"></script>
+    <script src="src/utils/AudioLoopTags.js"></script>
+    <script src="src/utils/KeyboardNavigation.js"></script>
+    <script src="src/utils/Dialog.js"></script>
+    <script src="src/utils/PickerIndex.js"></script>
+    <script src="src/utils/EnemyActionForecast.js"></script>
+    <script src="src/utils/AudioPickerModal.js"></script>
+
+<script src="src/utils/PluginAnnotations.js"></script>
+    <script src="src/utils/PluginParamCodec.js"></script>
+    <script src="src/utils/PluginDataRefs.js"></script>
+    <script src="src/utils/PluginParamWidgets.js"></script>
+    <script src="src/utils/IconPicker.js"></script>
+    <script src="src/utils/EditorCache.js"></script>
+
+<script src="src/utils/FightLook.js"></script>
+
+    <!-- Reactor's additions a plugin may also provide, and whether each is on (docs/REACTOR-FEATURES.md). -->
+    <script src="src/ReactorFeatures.js"></script>
+    <script src="src/utils/EquipSlots.js"></script>
+    <script src="src/utils/TilesetSheets.js"></script>
+    <script src="src/utils/TileMetrics.js"></script>
+    <script src="src/utils/EditorNames.js"></script>
+    <script src="src/utils/FsAtomic.js"></script>
+    <script src="src/utils/DatabaseSections.js"></script>
+    <script src="src/I18nDeepTranslations.js"></script>
+    <script src="src/I18nReviewedTranslations.js"></script>
+    <script src="src/I18nManager.js"></script>
+    <script src="src/OptionsManager.js"></script>
+    <!-- Forge tool suite -->
+    <!-- AnimationGenerator: helpers + registry + animations + class (order matters) -->
+
+<script src="src/utils/ColorPopover.js"></script>
+
+<!-- EffekseerGenerator: format + textures + recipe registry + recipes + class (order matters) -->
+
+<script src="src/utils/SelectThemingShim.js"></script>
+    <script src="src/utils/HoverHelp.js"></script>
+    <script src="src/utils/PluginOverrides.js"></script>
+    <script src="src/PerformanceProfiler.js"></script>
+    <script src="src/EditorInstanceBroker.js"></script>
+    <!-- Core data managers -->
+    <script src="src/ironmoon/NewProject.js"></script>
+    <script src="src/ironmoon/WorkflowStatus.js"></script>
+    <script src="src/ProjectManager.js"></script>
+
+    <script src="src/DatabaseManager.js"></script>
+    <script src="src/ReactorClipboard.js"></script>
+    <!-- Map editing subsystems -->
+    <script src="src/TilemapManager.js"></script>
+    <script src="src/RegionManager.js"></script>
+
+
+
+    <script src="src/utils/MapNeighbor2D.js"></script>
+
+<script src="src/utils/MapHistory.js"></script>
+<script src="src/utils/JsonChanges.js"></script>
+
+
+    <script src="src/utils/ColourPopover.js"></script>
+    <script src="src/utils/FlatShadowLight2D.js"></script>
+
+    <script src="src/MapEditor.js"></script>
+
+<script src="src/TilesetPaletteViewer.js"></script>
+    <script src="src/EventManager.js"></script>
+    <!-- Event editor modules -->
+    <script src="src/event/CharacterGraphicPicker.js"></script>
+
+    <script src="src/event/AnimationPicker.js"></script>
+    <script src="src/event/SwitchVariablePicker.js"></script>
+    <script src="src/utils/DetachedWindow.js"></script>
+    <script src="src/event/EventEditorWindow.js"></script>
+    <script src="src/database/DatabaseWindow.js"></script>
+
+<script src="src/AudioPlayerWindow.js"></script>
+    <script src="src/event/EventEditor.js"></script>
+    <script src="src/event/EventPageEditor.js"></script>
+    <script src="src/event/EventCommandPicker.js"></script>
+    <script src="src/event/commands/ReactorEventCommandCodec.js"></script>
+    <script src="src/event/commands/EnemySlotOptions.js"></script>
+    <script src="src/event/commands/AudioCommandEditor.js"></script>
+    <script src="src/event/commands/MessageCommandEditor.js"></script>
+    <script src="src/event/commands/ShowChoicesCommandEditor.js"></script>
+    <script src="src/event/commands/WaitCommandEditor.js"></script>
+    <script src="src/event/commands/ControlSwitchesEditor.js"></script>
+    <script src="src/event/commands/ControlVariablesEditor.js"></script>
+    <script src="src/event/commands/ChangeGoldEditor.js"></script>
+    <script src="src/event/commands/ChangeItemsEditor.js"></script>
+    <script src="src/event/commands/ChangeWeaponsEditor.js"></script>
+    <script src="src/event/commands/ChangeArmorsEditor.js"></script>
+    <script src="src/event/commands/ChangePartyMemberEditor.js"></script>
+    <script src="src/event/commands/TransferPlayerEditor.js"></script>
+    <script src="src/event/commands/SetEventLocationEditor.js"></script>
+    <script src="src/event/commands/CommentEditor.js"></script>
+    <script src="src/event/commands/ConditionalBranchEditor.js"></script>
+    <script src="src/event/commands/ScrollMapEditor.js"></script>
+    <script src="src/event/commands/ShowBalloonIconEditor.js"></script>
+    <script src="src/event/commands/ScriptEditor.js"></script>
+    <script src="src/event/commands/ControlSelfSwitchEditor.js"></script>
+    <script src="src/event/commands/ControlTimerEditor.js"></script>
+    <script src="src/event/commands/SetMovementRouteEditor.js"></script>
+    <script src="src/event/commands/ChangeTransparencyEditor.js"></script>
+    <script src="src/event/commands/ShowAnimationEditor.js"></script>
+    <script src="src/event/commands/FadeScreenEditor.js"></script>
+    <script src="src/event/commands/ShowPictureEditor.js"></script>
+    <script src="src/event/commands/ErasePictureEditor.js"></script>
+    <script src="src/event/commands/LoopEditor.js"></script>
+    <script src="src/event/commands/BreakLoopEditor.js"></script>
+    <script src="src/event/commands/PluginCommandEditor.js"></script>
+    <script src="src/event/commands/ToggleCommandEditor.js"></script>
+    <script src="src/event/commands/InputNumberEditor.js"></script>
+    <script src="src/event/commands/SelectItemEditor.js"></script>
+    <script src="src/event/commands/ShowScrollingTextEditor.js"></script>
+    <script src="src/event/commands/CommonEventEditor.js"></script>
+    <script src="src/event/commands/LabelEditor.js"></script>
+    <script src="src/event/commands/JumpToLabelEditor.js"></script>
+    <script src="src/event/commands/ChangeWindowColorEditor.js"></script>
+    <script src="src/event/commands/ChangeVehicleBGMEditor.js"></script>
+    <script src="src/event/commands/SetVehicleLocationEditor.js"></script>
+    <script src="src/event/commands/TintScreenEditor.js"></script>
+    <script src="src/event/commands/FlashScreenEditor.js"></script>
+    <script src="src/event/commands/ShakeScreenEditor.js"></script>
+    <script src="src/event/commands/MovePictureEditor.js"></script>
+    <script src="src/ironmoon/PictureEditor.js"></script>
+    <script src="src/ironmoon/GameConnection.js"></script>
+    <script src="src/ironmoon/EventBlocks.js"></script>
+    <script src="src/event/commands/RotatePictureEditor.js"></script>
+    <script src="src/event/commands/TintPictureEditor.js"></script>
+    <script src="src/event/commands/SetWeatherEffectEditor.js"></script>
+    <script src="src/event/commands/PlayMovieEditor.js"></script>
+    <script src="src/event/commands/ChangeTilesetEditor.js"></script>
+    <script src="src/event/commands/ChangeBattleBackgroundEditor.js"></script>
+    <script src="src/event/commands/ChangeParallaxEditor.js"></script>
+    <script src="src/event/commands/GetLocationInfoEditor.js"></script>
+    <script src="src/event/commands/NameInputProcessingEditor.js"></script>
+    <script src="src/event/commands/BattleProcessingEditor.js"></script>
+    <script src="src/event/commands/ShopProcessingEditor.js"></script>
+    <script src="src/event/commands/ChangeHPEditor.js"></script>
+    <script src="src/event/commands/ChangeMPEditor.js"></script>
+    <script src="src/event/commands/ChangeTPEditor.js"></script>
+    <script src="src/event/commands/ChangeStateEditor.js"></script>
+    <script src="src/event/commands/RecoverAllEditor.js"></script>
+    <script src="src/event/commands/ChangeEXPEditor.js"></script>
+    <script src="src/event/commands/ChangeLevelEditor.js"></script>
+    <script src="src/event/commands/ChangeParameterEditor.js"></script>
+    <script src="src/event/commands/ChangeSkillEditor.js"></script>
+    <script src="src/event/commands/ChangeEquipmentEditor.js"></script>
+    <script src="src/event/commands/ChangeNameEditor.js"></script>
+    <script src="src/event/commands/ChangeClassEditor.js"></script>
+    <script src="src/event/commands/ChangeActorImagesEditor.js"></script>
+    <script src="src/event/commands/ChangeVehicleImageEditor.js"></script>
+    <script src="src/event/commands/ChangeNicknameEditor.js"></script>
+    <script src="src/event/commands/ChangeProfileEditor.js"></script>
+    <script src="src/event/commands/ChangeEnemyHPEditor.js"></script>
+    <script src="src/event/commands/ChangeEnemyMPEditor.js"></script>
+    <script src="src/event/commands/ChangeEnemyTPEditor.js"></script>
+    <script src="src/event/commands/ChangeEnemyStateEditor.js"></script>
+    <script src="src/event/commands/EnemyRecoverAllEditor.js"></script>
+    <script src="src/event/commands/EnemyAppearEditor.js"></script>
+    <script src="src/event/commands/EnemyTransformEditor.js"></script>
+    <script src="src/event/commands/ShowBattleAnimationEditor.js"></script>
+    <script src="src/event/commands/ForceActionEditor.js"></script>
+
+<!-- Image Layers tool: its rules and words, then the panel and the map drawing. The game's own rules
+         (runtime/reactor_image_layers.js) are loaded by the manager from the runtime folder, as the 3D view loads its scripts. -->
+
+<script src="src/event/EventCollapsePreferences.js"></script>
+    <script src="src/event/EventCommandList.js"></script>
+    <!-- Plugin Manager -->
+
+    <script src="src/ResourceManager.js"></script>
+    <!-- Refactored modules -->
+    <script src="src/UIManager.js"></script>
+    <script src="src/SidebarResizer.js"></script>
+    <script src="src/utils/DirectoryPicker.js"></script>
+    <script src="src/ProjectController.js"></script>
+    <script src="src/AudioPlayer.js"></script>
+
+    <script src="src/ironmoon/AuthorFiles.js"></script>
+    <script src="src/ironmoon/DefoldBridge.js"></script>
+    <script src="src/ironmoon/FormDrafts.js"></script>
+    <script src="src/ironmoon/Variables.js"></script>
+    <script src="src/ironmoon/StoryBrowser.js"></script>
+    <script src="src/ironmoon/WorldDefinitions.js"></script>
+    <script src="src/ironmoon/StoryMetadata.js"></script>
+    <script src="src/ironmoon/StoryConditions.js"></script>
+    <script src="src/ironmoon/EventTest.js"></script>
+    <script src="src/ironmoon/PreviewHistory.js"></script>
+    <script src="src/ironmoon/StoryPlaytest.js"></script>
+    <script src="src/ironmoon/ProjectSafety.js"></script>
+
+<!-- Database editor modules (load before main DatabaseEditorUI) -->
+    <script src="src/database/DatabaseCommonUI.js"></script>
+
+    <script src="src/database/DatabaseRowClipboard.js"></script>
+    <script src="src/database/DatabaseReferenceFinder.js"></script>
+
+<script src="src/database/DatabaseTilesetEditor.js"></script>
+    <script src="src/utils/PartNames.js"></script>
+
+    <script src="src/utils/SearchSelect.js"></script>
+    <script src="src/utils/ColorPopup.js"></script>
+    <script src="src/utils/ContextMenu.js"></script>
+
+<script src="src/database/DatabaseFlowForm.js"></script>
+
+<script src="src/database/DatabaseCommonEventEditor.js"></script>
+
+<script src="src/ironmoon/ContentEditor.js"></script>
+    <script src="src/DatabaseEditorUI.js"></script>
+    <script src="src/GlobalSearch.js"></script>
+    <!-- Build Manager -->
+
+    <!-- Editor Distribution Manager -->
+
+    <!-- Main orchestrator -->
+    <script src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+{
+  "name": "ironmoon-author",
+  "version": "0.1.0",
+  "private": true,
+  "description": "2D map, story and presentation authoring for Defold",
+  "main": "index.html",
+  "scripts": {
+    "start": "nw .",
+    "dev": "nw .",
+    "test": "node --test tests/ironmoon-*.test.cjs",
+    "test:all": "npm test && npm run test:storage && npm run test:runtime && node --test ../tests/publication-guard.test.cjs",
+    "test:storage": "cd .. && luajit tests/lua_storage_test.lua",
+    "test:runtime": "node ../tools/test-reference-runtime.cjs",
+    "example": "node ../tools/test-reference-runtime.cjs --example"
+  },
+  "window": {
+    "title": "Ironmoon Author · Map & Story Editor",
+    "width": 1280,
+    "height": 720,
+    "min_width": 1024,
+    "min_height": 600,
+    "position": "center",
+    "icon": "images/icon.png",
+    "show_devtools": false,
+    "frame": true,
+    "toolbar": false,
+    "show": true
+  },
+  "name_for_display": "Ironmoon Author",
+  "chromium-args": "--enable-logging --enable-transparent-visuals --disable-direct-composition --force-device-scale-factor=1 --window-size=1280,720 --class=rpg-reactor --force-high-performance-gpu --ignore-gpu-blocklist",
+  "webkit": {
+    "plugin": true
+  },
+  "dependencies": {
+    "@jsquash/oxipng": "2.3.0",
+    "gif.js": "^0.2.0",
+    "gifuct-js": "^2.1.2",
+    "lamejs": "^1.2.1",
+    "pixi.js": "8.22.0",
+    "pngjs": "^7.0.0"
+  },
+  "keywords": [
+    "rpg",
+    "game-engine",
+    "cross-platform",
+    "nwjs",
+    "pixijs"
+  ],
+  "author": "morrussa",
+  "contributors": ["Psychronic (original RPG Reactor)"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/morrussa/ironmoon-author.git"
+  },
+  "homepage": "https://github.com/morrussa/ironmoon-author#readme",
+  "bugs": {
+    "url": "https://github.com/morrussa/ironmoon-author/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "nw-builder": "^4.17.13",
+    "png-to-ico": "^3.0.1"
+  },
+  "overrides": {
+    "nw-builder": {
+      "glob": "^14.0.3"
+    },
+    "readdir-glob": {
+      "minimatch": "^11.0.4"
+    }
+  }
+}

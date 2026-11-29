@@ -1,0 +1,85 @@
+# RPG Reactor repository ignore rules
+# Dependencies
+node_modules/
+editor/node_modules/
+
+# NW.js binaries and download cache
+nwjs-win/
+nwjs-linux/
+nwjs-mac/
+editor/nwjs-win/
+editor/nwjs-linux/
+editor/nwjs-mac/
+.nw-cache/
+editor/.nw-cache/
+.asset-tool-cache/
+editor/.asset-tool-cache/
+.nw-codec-cache/
+editor/.nw-codec-cache/
+.appimage-tool-cache/
+editor/.appimage-tool-cache/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE/Editor files
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+*~
+
+# Log files
+*.log
+npm-debug.log*
+
+# Backup files
+*.backup
+*.bak
+*~
+
+# Local release-signing certificates
+*.pfx
+*.p12
+
+# Temporary files
+tmp/
+temp/
+
+# Loose working files: rendered diagnostics, one-off scripts, measurement dumps.
+/scratchpad/
+
+# Track the bundled Demo starter; keep other local templates and editor saves out.
+/template/*
+!/template/Demo/
+!/template/Demo/**
+# The Forge, copied in for a playtest of a project that builds characters.
+/template/Demo/reactor-builder/
+/save/
+/editor/save/
+
+# Build output directories
+dist/
+editor/dist/
+dist-editor/
+editor/dist-editor/
+INSPIRATION/
+
+# Local maintainer handoffs
+/docs/STATUS-*.md
+# Transient per-project state: open-project locks and playtest saves.
+.rpgreactor.lock
+template/*/save/
+
+# Battle Test snapshots are regenerated from the project database.
+/template/Demo/data/Test_*.json
+
+# Ironmoon fork's isolated local browser profile and diagnostics.
+/.ironmoon-local/
+.ironmoon/
+.local/
+reference-runtime/__pycache__/
+**/__pycache__/

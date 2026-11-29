@@ -1,0 +1,4055 @@
+/* =============================================================================
+ * RPG Reactor — Theme System
+ *
+ * Single source of truth for every color, border, radius, shadow and easing
+ * used by the editor. All component CSS / inline styles should reference these
+ * `--token` variables via `var(--token-name)` rather than hard-coded hex.
+ *
+ * To add a new theme (light mode, pink, high-contrast, etc.):
+ *   1. Add a body class block below (e.g. `body.theme-light { ... }`)
+ *   2. Override only the tokens that change for that theme; everything else
+ *      inherits from the default `:root` block.
+ *   3. Add a UI toggle in Options/Settings that sets `document.body.className`.
+ *
+ * The default theme is the "Gold" theme — black surfaces with translucent
+ * gold accents, white text on dark, gray text for secondary content. Intended
+ * to feel "premium editor", echoing tools like the MZ database with a more
+ * cinematic palette.
+ *
+ * Pattern naming:
+ *   --color-{role}{-state}   roles use semantic intent, not "blue" / "gold"
+ *   --radius-{size}          radius scale: sm < md < lg
+ *   --shadow-{role}          drop shadow for surfaces above the page
+ *   --space-{size}           spacing scale (multiples of 4px)
+ * ============================================================================= */
+
+:root {
+    /* ---------- Brand accent (default: gold) ------------------------------- */
+    --color-accent:               #d4af37;
+    --color-accent-bright:        #ffd700;
+    --color-accent-hover:         #e8b817;        /* gold hover state */
+    --color-accent-shadow:        #2a2200;        /* deep gold-tinted shadow */
+    --color-accent-on:            #000000;        /* text on solid accent fill */
+    --color-accent-hover-on:      #000000;
+    --color-accent-bright-on:     #000000;        /* text on a solid accent-bright fill */
+    --color-accent-tint-10:       rgba(255, 215, 0, 0.10);
+    --color-accent-tint-15:       rgba(255, 215, 0, 0.15);
+    --color-accent-tint-25:       rgba(255, 215, 0, 0.25);
+    --color-accent-tint-30:       rgba(255, 215, 0, 0.30);
+    --color-accent-tint-35:       rgba(255, 215, 0, 0.35);
+    --color-accent-tint-40:       rgba(255, 215, 0, 0.40);
+    --color-accent-border:        rgba(255, 215, 0, 0.50);
+    --color-accent-border-mid:    rgba(255, 215, 0, 0.60);
+    --color-accent-border-strong: rgba(255, 215, 0, 0.80);
+
+    --color-accent-muted:         #e8c252;        /* less saturated gold */
+    --color-accent-deep:          #b8960c;        /* darker gold (active/pressed) */
+
+    /* Secondary accent: classic IDE blue, used for links/focus where gold
+       would clash. Themes can repaint this too. */
+    --color-link:                 #007acc;
+    --color-link-bright:          #4a9eff;
+    --color-selection-deep:       var(--color-bg-selected);        /* selected row in the active palette */
+    --color-selection-mid:        var(--color-accent-tint-25);        /* translucent selection accent */
+
+    /* ---------- Danger / red palette (form errors, destructive UI) -------- */
+    --color-warning-text:         #ffd083;
+    --color-danger-bright:        #ff6b6b;
+    --color-danger-light:         #ff8080;
+    --color-danger-soft:          #c94646;
+    --color-danger-pressed:       #ff4444;
+    --color-danger-bg-deep:       #2a1a1a;
+
+    /* ---------- Syntax highlight palette (VS Code Dark+ derived) ---------- */
+    --color-syntax-keyword:       #569cd6;
+    --color-syntax-type:          #4ec9b0;
+    --color-syntax-function:      #dcdcaa;
+    --color-syntax-string:        #ce9178;
+    --color-syntax-comment:       #808080;
+
+    /* Database parameter colors (Max HP .. Luck): labels and their curves. */
+    --color-param-0:              #ff3366;
+    --color-param-1:              #33ccff;
+    --color-param-2:              #ff9933;
+    --color-param-3:              #ffd700;
+    --color-param-4:              #9966ff;
+    --color-param-5:              #33ff99;
+    --color-param-6:              #ff66cc;
+    --color-param-7:              #66ffff;
+    /* Red, green and blue channel labels beside color fields. */
+    --color-channel-r:            #ff6666;
+    --color-channel-g:            #66ff66;
+    --color-channel-b:            #6666ff;
+
+    /* The pale base an animation preview can be judged against. Held here
+       rather than as a literal in the switcher so a theme can move it, and so
+       the stylesheet stays the one place a colour is decided. Only the Light
+       swatch reads it: Mid and Dark are fixed points an author picks *because*
+       they are neutral, and Dark is the default. */
+    --color-model-preview-bg:     #1a1a1e;
+    --color-asset-preview-bg:     #24272d;
+    --color-tileset-checker-primary: #808080; /* the palette's own grey in every theme: the code-comment color is green in the light ones */
+    --color-tileset-checker-secondary: var(--color-text-muted);
+    --color-preview-backdrop:     #c8c8c8;
+
+    /* ---------- Surfaces (background layers from deepest to lightest) ----- */
+    --color-bg-deep:              #000000;        /* modal/header strip */
+    --color-bg-base:              #1a1a1a;        /* primary canvas */
+    --color-bg-panel:             #111111;        /* group panels inside canvas */
+    --color-bg-surface:           #1e1e1e;        /* general modal/dialog body */
+    --color-bg-menubar:           #2d2d30;        /* menu bar / titlebar strip */
+    --color-bg-toolbar:           #111111;        /* very-dark top toolbar / modal header (original black look) */
+    --color-bg-input:             #2d2d2d;        /* form inputs */
+    --color-bg-input-alt:         #3c3c3c;        /* secondary inputs / readonly */
+    --color-bg-button:            #2a2a2a;        /* default button face */
+    --color-bg-button-hover:      #424242;        /* button hover */
+    --color-bg-button-active:     #4e4e4e;        /* button pressed */
+    --color-bg-list-item:         #252526;        /* sidebar/list row */
+    --color-bg-list-item-alt:     #222222;        /* alternating row */
+    --color-bg-hover:             #37373d;        /* hover on interactive rows */
+    --color-bg-selected:          #594b12;        /* selected row (gold) */
+
+    /* ---------- Borders / dividers ----------------------------------------- */
+    --color-border:               #3e3e42;        /* default panel border */
+    --color-border-input:         #555555;        /* default input border */
+    --color-border-subtle:        #333333;        /* faint divider */
+    --color-bg-button-subtle:     var(--color-border-subtle); /* small row buttons (swap, remove, browse) */
+
+    /* ---------- Text ------------------------------------------------------- */
+    --color-text:                 #cccccc;        /* default body text */
+    --color-text-strong:          #ffffff;        /* headings / emphasized */
+    --color-text-muted:           #999999;        /* labels / secondary */
+    --color-text-dim:             #666666;        /* tertiary / placeholder */
+    --color-text-link:            var(--color-accent-bright);
+    --color-text-disabled:        var(--color-text-muted); /* inactive fields: gray, still readable */
+
+    /* ---------- Semantic status colors ------------------------------------- */
+    --color-success:              #2d7a2d;
+    --color-success-border:       #3a9a3a;
+    --color-danger:               #5a2d2d;
+    --color-danger-border:        #6d3535;
+    --color-info:                 #2d5a7a;
+    --color-info-border:          #3a7a9a;
+    --color-warning:              #9a7a2d;
+    --color-warning-border:       #b89940;
+
+    /* ---------- Scale: radius ---------------------------------------------- */
+    --radius-sm:                  2px;
+    --radius-md:                  3px;
+    --radius-lg:                  6px;
+    --radius-pill:                999px;
+
+    /* ---------- Scale: spacing (multiples of 4) ---------------------------- */
+    --space-1:                    4px;
+    --space-2:                    8px;
+    --space-3:                    12px;
+    --space-4:                    16px;
+    --space-5:                    20px;
+    --space-6:                    24px;
+
+    /* ---------- Shadows ---------------------------------------------------- */
+    --shadow-popup:               0 4px 12px rgba(0, 0, 0, 0.6);
+    --shadow-modal:               0 8px 32px rgba(0, 0, 0, 0.7);
+    --shadow-inset:               inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+
+    /* ---------- Transitions ------------------------------------------------ */
+    --ease-fast:                  0.10s ease;
+    --ease-base:                  0.15s ease;
+    --ease-slow:                  0.25s ease;
+
+    /* ---------- Typography ------------------------------------------------- */
+    --font-ui:                    -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    --font-mono:                  'Consolas', 'Menlo', 'Courier New', monospace;
+    --font-size-xs:               10px;
+    --font-size-sm:               11px;
+    --font-size-base:             12px;
+    --font-size-lg:               14px;
+    --font-size-xl:               16px;
+}
+
+/* =============================================================================
+ * Theme overrides (additional themes go below this line).
+ *
+ * To switch themes at runtime set `data-theme` on the <html> element:
+ *   document.documentElement.setAttribute('data-theme', 'light');  // or 'dark'
+ * The default (no attribute, or 'dark') uses the `:root` block above.
+ *
+ * Each theme block below should only override tokens that change; tokens that
+ * stay the same inherit from the default `:root` block automatically.
+ * ============================================================================= */
+
+/* -----------------------------------------------------------------------------
+ * LIGHT THEME — white menu and content surfaces, colored toolbars and actions,
+ * distinct panel frames, and deep accents for readable text and field borders.
+ * Same contrast targets as the dark theme on every interactive element.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="light"] {
+    --color-accent-hover-on:      #ffffff;
+    --color-model-preview-bg:     #e5e7eb;
+    --color-asset-preview-bg:     #e5e7eb;
+    --color-tileset-checker-secondary: #555555; /* original palette grey, independent of text contrast */
+    /* ---------- Brand accent (darker gold so it pops on light) ------------- */
+    --color-accent:               #765400;
+    --color-accent-bright:        #765400;
+    --color-accent-hover:         #7a5c05;
+    --color-accent-shadow:        #f4e8a1;        /* light gold tinted shadow */
+    --color-accent-on:            #ffffff;        /* text on solid accent fill */
+    --color-accent-tint-10:       rgba(184, 134, 11, 0.10);
+    --color-accent-tint-15:       rgba(184, 134, 11, 0.15);
+    --color-accent-tint-25:       rgba(184, 134, 11, 0.25);
+    --color-accent-tint-30:       rgba(184, 134, 11, 0.30);
+    --color-accent-tint-35:       rgba(184, 134, 11, 0.35);
+    --color-accent-tint-40:       rgba(184, 134, 11, 0.40);
+    --color-accent-border:        rgba(184, 134, 11, 0.55);
+    --color-accent-border-mid:    rgba(184, 134, 11, 0.70);
+    --color-accent-border-strong: rgba(184, 134, 11, 0.85);
+
+    --color-accent-muted:         #765400;
+    --color-accent-deep:          #7a5d05;        /* darker (active/pressed) */
+
+    /* ---------- Link / blue palette (darker for light bg contrast) -------- */
+    --color-link:                 #0066b3;
+    --color-link-bright:          #0078d4;
+    --color-selection-deep:       var(--color-bg-selected);        /* selected row tint */
+    --color-selection-mid:        var(--color-accent-tint-25);        /* hover-selected */
+
+    /* ---------- Danger / red palette ------------------------------------- */
+    --color-warning-text:         #785000;
+    --color-danger-bright:        #a82222;
+    --color-danger-light:         #b02a2a;
+    --color-danger-soft:          #a22020;
+    --color-danger-pressed:       #b30000;
+    --color-danger-bg-deep:       #fde2e2;
+
+    /* ---------- Syntax highlight palette (VS Code Light+ derived) -------- */
+    --color-syntax-keyword:       #0451a5;
+    --color-syntax-type:          #267f99;
+    --color-syntax-function:      #795e26;
+    --color-syntax-string:        #a31515;
+    --color-syntax-comment:       #008000;
+
+    /* ---------- Surfaces -------------------------------------------------
+     *   White menus sit above a vivid gold toolbar. Panel frames separate
+     *   white content cards from the workspace; fields use a lighter tint
+     *   than buttons and selection fills so the interactive states stand out.
+     * --------------------------------------------------------------------- */
+    --color-bg-deep:              #ffffff;        /* extreme: paper white */
+    --color-bg-base:              #fff6ca;
+    --color-bg-panel:             #ffeb89;
+    --color-bg-surface:           #ffffff;        /* pure white (content area / modal body) */
+    --color-bg-menubar:           #ffffff;
+    --color-bg-toolbar:           #ffe078;
+    --color-bg-input:             #ffffff;
+    --color-bg-input-alt:         #fff6ca;
+    --color-bg-button:            #ffda3d;
+    --color-bg-button-hover:      #ffd020;
+    --color-bg-button-active:     #f4bd16;
+    --color-bg-list-item:         #ffffff;
+    --color-bg-list-item-alt:     #f2f4f7;
+    --color-bg-hover:             #ffea8a;
+    --color-bg-selected:          #ffdc38;
+
+    /* ---------- Borders / dividers (neutral grays) ----------------------- */
+    --color-border:               #87919f;
+    --color-border-input:         #765400;
+    --color-border-subtle:        #87919f;
+
+    /* ---------- Text (dark on light) ------------------------------------- */
+    --color-text:                 #202633;
+    --color-text-strong:          #101722;
+    --color-text-muted:           #353c47;
+    --color-text-dim:             #424956;
+    /* --color-text-link inherits the same var() expression — resolves to
+       the light-theme --color-accent-bright (#b8860b) automatically. */
+
+    /* ---------- Semantic status colors (light tints) --------------------- */
+    --color-success:              #d5ecd5;
+    --color-success-border:       #5cb85c;
+    --color-danger:               #fadbd8;
+    --color-danger-border:        #e74c3c;
+    --color-info:                 #d1ecf1;
+    --color-info-border:          #5bc0de;
+    --color-warning:              #fff3cd;
+    --color-warning-border:       #ddb244;
+
+    /* ---------- Shadows (subtler on light bg) ---------------------------- */
+    --shadow-popup:               0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-modal:               0 8px 32px rgba(0, 0, 0, 0.22);
+    --shadow-inset:               inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* Match Chromium's OS-level dropdown/popup color scheme to the light theme,
+ * otherwise the native popup behind any non-shimmed <select> renders dark. */
+:root[data-theme="light"] select,
+:root[data-theme="light"] input,
+:root[data-theme="bubblegum-light"] select,
+:root[data-theme="bubblegum-light"] input,
+:root[data-theme="ocean-light"] select,
+:root[data-theme="ocean-light"] input,
+:root[data-theme="cascadia-light"] select,
+:root[data-theme="cascadia-light"] input,
+:root[data-theme="underworld-light"] select,
+:root[data-theme="underworld-light"] input,
+:root[data-theme="creamsicle-light"] select,
+:root[data-theme="creamsicle-light"] input,
+:root[data-theme="royalty-light"] select,
+:root[data-theme="royalty-light"] input {
+    color-scheme: light;
+}
+
+/* Tokens every light palette shares: colors drawn as text or lines on white and pastel surfaces,
+ * the same hues as the dark theme's, deep enough to read, and the placeholder gray. */
+:root:is([data-theme="light"], [data-theme="bubblegum-light"], [data-theme="ocean-light"], [data-theme="cascadia-light"], [data-theme="underworld-light"], [data-theme="creamsicle-light"], [data-theme="royalty-light"]) {
+    --color-param-0:              #c8143f;
+    --color-param-1:              #0a6f9c;
+    --color-param-2:              #a8500a;
+    --color-param-3:              #806500;
+    --color-param-4:              #6b3fd6;
+    --color-param-5:              #0b7a46;
+    --color-param-6:              #b0217f;
+    --color-param-7:              #08737c;
+    --color-channel-r:            #c8143f;
+    --color-channel-g:            #0b7a46;
+    --color-channel-b:            #2f3fd0;
+    /* Lighter than body text so a hint never reads as a typed value. */
+    --color-text-placeholder:     #6b7280;
+    --color-bg-button-subtle:     var(--color-bg-input-alt);
+    --color-accent-bright-on:     #ffffff;
+    --color-text-disabled:        var(--color-text-dim);
+}
+
+/* Placeholder text in every field: the theme's secondary text, readable on input and
+ * read-only fill alike (the browser's own gray is not). */
+::placeholder {
+    color: var(--color-text-placeholder, var(--color-text-muted));
+    opacity: 1;
+}
+
+/* Search commands: on the tab bar's fill it needs the theme's own edge and text to read as a field. */
+.command-picker-search.rr-input {
+    background: var(--color-bg-base);
+    border-color: var(--color-accent-border);
+    color: var(--color-text-strong, var(--color-text));
+    color-scheme: inherit;
+}
+.command-picker-search.rr-input::placeholder { color: var(--color-accent); opacity: .85; }
+.command-picker-search.rr-input:focus {
+    border-color: var(--color-accent-border-strong);
+    box-shadow: 0 0 0 1px var(--color-accent-tint-25);
+}
+
+/* -----------------------------------------------------------------------------
+ * Dark-surface island. Apply to areas that should stay dark and cinematic even
+ * when a light theme is active — main map canvas, animation preview, animation
+ * frame strip, etc. The selectors re-declare the dark-theme token values
+ * INSIDE the element, so any `var(--…)` reference under this subtree resolves
+ * to the dark values while the surrounding UI keeps its theme.
+ * --------------------------------------------------------------------------- */
+.rr-dark-surface {
+    --color-bg-deep:              #000000;
+    --color-bg-base:              #1a1a1a;
+    --color-bg-panel:             #111111;
+    --color-bg-surface:           #1e1e1e;
+    --color-bg-input:             #2d2d2d;
+    --color-bg-input-alt:         #3c3c3c;
+    --color-bg-toolbar:           #111111;
+    --color-bg-button:            #2a2a2a;
+    --color-bg-button-hover:      #424242;
+    --color-bg-button-active:     #4e4e4e;
+    --color-bg-list-item:         #252526;
+    --color-bg-list-item-alt:     #222222;
+    --color-bg-hover:             #37373d;
+    --color-bg-selected:          #594b12;
+    --color-border:               #3e3e42;
+    --color-border-input:         #555555;
+    --color-border-subtle:        #333333;
+    --color-text:                 #cccccc;
+    --color-text-strong:          #ffffff;
+    --color-text-muted:           #999999;
+    --color-text-dim:             #666666;
+    --color-accent-bright-on:     #000000;
+    color-scheme: dark;
+    background-color: var(--color-bg-base);
+    color: var(--color-text);
+}
+
+/* A dark island keeps its palette's dark-mode accent: a light palette's deep accent does not
+ * read on the island's black. Generated from each palette's dark block; keep them in step. */
+:root[data-theme="light"] .rr-dark-surface {
+    --color-accent:               #d4af37;
+    --color-accent-bright:        #ffd700;
+    --color-accent-hover:         #e8b817;
+    --color-accent-shadow:        #2a2200;
+    --color-accent-on:            #000000;
+    --color-accent-hover-on:      #000000;
+    --color-accent-tint-10:       rgba(255, 215, 0, 0.10);
+    --color-accent-tint-15:       rgba(255, 215, 0, 0.15);
+    --color-accent-tint-25:       rgba(255, 215, 0, 0.25);
+    --color-accent-tint-30:       rgba(255, 215, 0, 0.30);
+    --color-accent-tint-35:       rgba(255, 215, 0, 0.35);
+    --color-accent-tint-40:       rgba(255, 215, 0, 0.40);
+    --color-accent-border:        rgba(255, 215, 0, 0.50);
+    --color-accent-border-mid:    rgba(255, 215, 0, 0.60);
+    --color-accent-border-strong: rgba(255, 215, 0, 0.80);
+    --color-accent-muted:         #e8c252;
+    --color-accent-deep:          #b8960c;
+    --color-text-link:            var(--color-accent-bright);
+}
+:root[data-theme="bubblegum-light"] .rr-dark-surface {
+    --color-accent:               #d22e80;
+    --color-accent-bright:        #ff6fa8;
+    --color-accent-hover:         #ff8fb9;
+    --color-accent-shadow:        #3d001f;
+    --color-accent-on:            #ffffff;
+    --color-accent-hover-on:      #000000;
+    --color-accent-tint-10:       rgba(255, 111, 168, 0.10);
+    --color-accent-tint-15:       rgba(255, 111, 168, 0.15);
+    --color-accent-tint-25:       rgba(255, 111, 168, 0.25);
+    --color-accent-tint-30:       rgba(255, 111, 168, 0.30);
+    --color-accent-tint-35:       rgba(255, 111, 168, 0.35);
+    --color-accent-tint-40:       rgba(255, 111, 168, 0.40);
+    --color-accent-border:        rgba(255, 111, 168, 0.50);
+    --color-accent-border-mid:    rgba(255, 111, 168, 0.60);
+    --color-accent-border-strong: rgba(255, 111, 168, 0.80);
+    --color-accent-muted:         #e88aaf;
+    --color-accent-deep:          #b30359;
+    --color-text-link:            var(--color-accent-bright);
+}
+:root[data-theme="ocean-light"] .rr-dark-surface {
+    --color-accent:               #277aaf;
+    --color-accent-bright:        #5dade2;
+    --color-accent-hover:         #74b9d8;
+    --color-accent-shadow:        #001a2e;
+    --color-accent-on:            #ffffff;
+    --color-accent-hover-on:      #000000;
+    --color-accent-tint-10:       rgba(93, 173, 226, 0.10);
+    --color-accent-tint-15:       rgba(93, 173, 226, 0.15);
+    --color-accent-tint-25:       rgba(93, 173, 226, 0.25);
+    --color-accent-tint-30:       rgba(93, 173, 226, 0.30);
+    --color-accent-tint-35:       rgba(93, 173, 226, 0.35);
+    --color-accent-tint-40:       rgba(93, 173, 226, 0.40);
+    --color-accent-border:        rgba(93, 173, 226, 0.50);
+    --color-accent-border-mid:    rgba(93, 173, 226, 0.60);
+    --color-accent-border-strong: rgba(93, 173, 226, 0.80);
+    --color-accent-muted:         #7fb3d5;
+    --color-accent-deep:          #1f618d;
+    --color-text-link:            var(--color-accent-bright);
+}
+:root[data-theme="cascadia-light"] .rr-dark-surface {
+    --color-accent:               #208520;
+    --color-accent-bright:        #51cf66;
+    --color-accent-hover:         #6dde7e;
+    --color-accent-shadow:        #001a08;
+    --color-accent-on:            #ffffff;
+    --color-accent-hover-on:      #000000;
+    --color-accent-tint-10:       rgba(81, 207, 102, 0.10);
+    --color-accent-tint-15:       rgba(81, 207, 102, 0.15);
+    --color-accent-tint-25:       rgba(81, 207, 102, 0.25);
+    --color-accent-tint-30:       rgba(81, 207, 102, 0.30);
+    --color-accent-tint-35:       rgba(81, 207, 102, 0.35);
+    --color-accent-tint-40:       rgba(81, 207, 102, 0.40);
+    --color-accent-border:        rgba(81, 207, 102, 0.50);
+    --color-accent-border-mid:    rgba(81, 207, 102, 0.60);
+    --color-accent-border-strong: rgba(81, 207, 102, 0.80);
+    --color-accent-muted:         #7fcc8a;
+    --color-accent-deep:          #145214;
+    --color-text-link:            var(--color-accent-bright);
+}
+:root[data-theme="underworld-light"] .rr-dark-surface {
+    --color-accent:               #c0392b;
+    --color-accent-bright:        #e74c3c;
+    --color-accent-hover:         #ec5f4f;
+    --color-accent-shadow:        #2c0808;
+    --color-accent-on:            #ffffff;
+    --color-accent-hover-on:      #000000;
+    --color-accent-tint-10:       rgba(231, 76, 60, 0.10);
+    --color-accent-tint-15:       rgba(231, 76, 60, 0.15);
+    --color-accent-tint-25:       rgba(231, 76, 60, 0.25);
+    --color-accent-tint-30:       rgba(231, 76, 60, 0.30);
+    --color-accent-tint-35:       rgba(231, 76, 60, 0.35);
+    --color-accent-tint-40:       rgba(231, 76, 60, 0.40);
+    --color-accent-border:        rgba(231, 76, 60, 0.50);
+    --color-accent-border-mid:    rgba(231, 76, 60, 0.60);
+    --color-accent-border-strong: rgba(231, 76, 60, 0.80);
+    --color-accent-muted:         #d97366;
+    --color-accent-deep:          #7d201a;
+    --color-text-link:            var(--color-accent-bright);
+}
+:root[data-theme="creamsicle-light"] .rr-dark-surface {
+    --color-accent:               #e67e22;
+    --color-accent-bright:        #ff9f43;
+    --color-accent-hover:         #ffb06f;
+    --color-accent-shadow:        #2a1500;
+    --color-accent-on:            #201006;
+    --color-accent-hover-on:      #000000;
+    --color-accent-tint-10:       rgba(255, 159, 67, 0.10);
+    --color-accent-tint-15:       rgba(255, 159, 67, 0.15);
+    --color-accent-tint-25:       rgba(255, 159, 67, 0.25);
+    --color-accent-tint-30:       rgba(255, 159, 67, 0.30);
+    --color-accent-tint-35:       rgba(255, 159, 67, 0.35);
+    --color-accent-tint-40:       rgba(255, 159, 67, 0.40);
+    --color-accent-border:        rgba(255, 159, 67, 0.50);
+    --color-accent-border-mid:    rgba(255, 159, 67, 0.60);
+    --color-accent-border-strong: rgba(255, 159, 67, 0.80);
+    --color-accent-muted:         #f0b58c;
+    --color-accent-deep:          #a05010;
+    --color-text-link:            var(--color-accent-bright);
+}
+:root[data-theme="royalty-light"] .rr-dark-surface {
+    --color-accent:               #7d3c98;
+    --color-accent-bright:        #af7ac5;
+    --color-accent-hover:         #c39bd3;
+    --color-accent-shadow:        #1a0028;
+    --color-accent-on:            #ffffff;
+    --color-accent-hover-on:      #000000;
+    --color-accent-tint-10:       rgba(175, 122, 197, 0.10);
+    --color-accent-tint-15:       rgba(175, 122, 197, 0.15);
+    --color-accent-tint-25:       rgba(175, 122, 197, 0.25);
+    --color-accent-tint-30:       rgba(175, 122, 197, 0.30);
+    --color-accent-tint-35:       rgba(175, 122, 197, 0.35);
+    --color-accent-tint-40:       rgba(175, 122, 197, 0.40);
+    --color-accent-border:        rgba(212, 175, 55, 0.55);
+    --color-accent-border-mid:    rgba(212, 175, 55, 0.70);
+    --color-accent-border-strong: rgba(212, 175, 55, 0.90);
+    --color-accent-muted:         #c8a8d4;
+    --color-accent-deep:          #5b2c70;
+    --color-text-link:            var(--color-accent-bright);
+}
+
+/* -----------------------------------------------------------------------------
+ * BUBBLEGUM DARK — pink/cute on dark with slightly pink-tinted surfaces. Same
+ * structural contrast as the default Gold Dark, just with magenta-pink as the
+ * brand accent and a hint of warm pink tone in the chrome surfaces.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="bubblegum-dark"] {
+    /* ---------- Brand accent (vivid hot pink) ----------------------------- */
+    --color-accent:               #d22e80;
+    --color-accent-bright:        #ff6fa8;
+    --color-accent-hover:         #ff8fb9;
+    --color-accent-shadow:        #3d001f;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(255, 111, 168, 0.10);
+    --color-accent-tint-15:       rgba(255, 111, 168, 0.15);
+    --color-accent-tint-25:       rgba(255, 111, 168, 0.25);
+    --color-accent-tint-30:       rgba(255, 111, 168, 0.30);
+    --color-accent-tint-35:       rgba(255, 111, 168, 0.35);
+    --color-accent-tint-40:       rgba(255, 111, 168, 0.40);
+    --color-accent-border:        rgba(255, 111, 168, 0.50);
+    --color-accent-border-mid:    rgba(255, 111, 168, 0.60);
+    --color-accent-border-strong: rgba(255, 111, 168, 0.80);
+    --color-accent-muted:         #e88aaf;
+    --color-accent-deep:          #b30359;
+
+    /* ---------- Surfaces (pink-tinted dark) ------------------------------ */
+    --color-bg-deep:              #050003;
+    --color-bg-base:              #1c1316;
+    --color-bg-panel:             #16101a;
+    --color-bg-surface:           #211719;
+    --color-bg-menubar:           #2e1f25;
+    --color-bg-toolbar:           #1a1014;
+    --color-bg-input:             #2e1f26;
+    --color-bg-input-alt:         #3e2935;
+    --color-bg-button:            #2a181f;
+    --color-bg-button-hover:      #422b37;
+    --color-bg-button-active:     #4e3340;
+    --color-bg-list-item:         #251820;
+    --color-bg-list-item-alt:     #21161e;
+    --color-bg-hover:             #37202c;
+    --color-bg-selected:          #6e2851;
+
+    /* ---------- Borders (pink-tinted) ------------------------------------ */
+    --color-border:               #4a2b3a;
+    --color-border-input:         #5d3a4a;
+    --color-border-subtle:        #3a2128;
+
+    /* ---------- Text (slight pink-warm tint) ----------------------------- */
+    --color-text:                 #d8ccd2;
+    --color-text-strong:          #ffffff;
+    --color-text-muted:           #a39197;
+    --color-text-dim:             #75636a;
+}
+
+/* -----------------------------------------------------------------------------
+ * BUBBLEGUM LIGHT — pink/cute on light pastel. Surfaces are pink-tinted whites
+ * with deep pink accent text and saturated pink interactive elements.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="bubblegum-light"] {
+    --color-accent-hover-on:      #ffffff;
+    --color-model-preview-bg:     #e5e7eb;
+    --color-asset-preview-bg:     #e5e7eb;
+    --color-tileset-checker-secondary: #555555; /* original palette grey, independent of text contrast */
+    /* ---------- Brand accent (darker pink so it pops on light) ----------- */
+    --color-accent:               #a00051;
+    --color-accent-bright:        #a00051;
+    --color-accent-hover:         #b0104c;
+    --color-accent-shadow:        #fce4ec;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(194, 24, 91, 0.10);
+    --color-accent-tint-15:       rgba(194, 24, 91, 0.15);
+    --color-accent-tint-25:       rgba(194, 24, 91, 0.25);
+    --color-accent-tint-30:       rgba(194, 24, 91, 0.30);
+    --color-accent-tint-35:       rgba(194, 24, 91, 0.35);
+    --color-accent-tint-40:       rgba(194, 24, 91, 0.40);
+    --color-accent-border:        rgba(194, 24, 91, 0.55);
+    --color-accent-border-mid:    rgba(194, 24, 91, 0.70);
+    --color-accent-border-strong: rgba(194, 24, 91, 0.85);
+    --color-accent-muted:         #a00051;
+    --color-accent-deep:          #880e4f;
+
+    /* ---------- Link / blue palette -------------------------------------- */
+    --color-link:                 #0066b3;
+    --color-link-bright:          #0078d4;
+    --color-selection-deep:       var(--color-bg-selected);
+    --color-selection-mid:        var(--color-accent-tint-25);
+
+    /* ---------- Danger / red palette ------------------------------------- */
+    --color-warning-text:         #785000;
+    --color-danger-bright:        #a82222;
+    --color-danger-light:         #b02a2a;
+    --color-danger-soft:          #a22020;
+    --color-danger-pressed:       #b30000;
+    --color-danger-bg-deep:       #fde2e2;
+
+    /* ---------- Syntax highlight palette --------------------------------- */
+    --color-syntax-keyword:       #0451a5;
+    --color-syntax-type:          #267f99;
+    --color-syntax-function:      #795e26;
+    --color-syntax-string:        #a31515;
+    --color-syntax-comment:       #008000;
+
+    /* ---------- Surfaces (pink-tinted white / light) --------------------- */
+    --color-bg-deep:              #ffffff;
+    --color-bg-base:              #ffe5f1;
+    --color-bg-panel:             #ffbfdd;
+    --color-bg-surface:           #ffffff;
+    --color-bg-menubar:           #ffffff;
+    --color-bg-toolbar:           #ffbedc;
+    --color-bg-input:             #ffffff;
+    --color-bg-input-alt:         #ffe5f1;
+    --color-bg-button:            #ff9dcb;
+    --color-bg-button-hover:      #ff86be;
+    --color-bg-button-active:     #ff7bb7;
+    --color-bg-list-item:         #ffffff;
+    --color-bg-list-item-alt:     #f2f4f7;
+    --color-bg-hover:             #ffd8ea;
+    --color-bg-selected:          #ff95c5;
+
+    /* ---------- Borders -------------------------------------------------- */
+    --color-border:               #a36b87;
+    --color-border-input:         #a00051;
+    --color-border-subtle:        #a36b87;
+
+    /* ---------- Text (dark on light) ------------------------------------- */
+    --color-text:                 #202633;
+    --color-text-strong:          #101722;
+    --color-text-muted:           #353c47;
+    --color-text-dim:             #424956;
+
+    /* ---------- Semantic status colors (light tints) --------------------- */
+    --color-success:              #d5ecd5;
+    --color-success-border:       #5cb85c;
+    --color-danger:               #fadbd8;
+    --color-danger-border:        #e74c3c;
+    --color-info:                 #d1ecf1;
+    --color-info-border:          #5bc0de;
+    --color-warning:              #fff3cd;
+    --color-warning-border:       #ddb244;
+
+    /* ---------- Shadows -------------------------------------------------- */
+    --shadow-popup:               0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-modal:               0 8px 32px rgba(0, 0, 0, 0.22);
+    --shadow-inset:               inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* -----------------------------------------------------------------------------
+ * OCEAN DARK — cool blue accents on slightly blue-tinted dark surfaces.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="ocean-dark"] {
+    /* ---------- Brand accent (vivid sky blue) ----------------------------- */
+    --color-accent:               #277aaf;
+    --color-accent-bright:        #5dade2;
+    --color-accent-hover:         #74b9d8;
+    --color-accent-shadow:        #001a2e;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(93, 173, 226, 0.10);
+    --color-accent-tint-15:       rgba(93, 173, 226, 0.15);
+    --color-accent-tint-25:       rgba(93, 173, 226, 0.25);
+    --color-accent-tint-30:       rgba(93, 173, 226, 0.30);
+    --color-accent-tint-35:       rgba(93, 173, 226, 0.35);
+    --color-accent-tint-40:       rgba(93, 173, 226, 0.40);
+    --color-accent-border:        rgba(93, 173, 226, 0.50);
+    --color-accent-border-mid:    rgba(93, 173, 226, 0.60);
+    --color-accent-border-strong: rgba(93, 173, 226, 0.80);
+    --color-accent-muted:         #7fb3d5;
+    --color-accent-deep:          #1f618d;
+
+    /* ---------- Surfaces (blue-tinted dark) ------------------------------ */
+    --color-bg-deep:              #000508;
+    --color-bg-base:              #131a1f;
+    --color-bg-panel:             #0d1418;
+    --color-bg-surface:           #16191e;
+    --color-bg-menubar:           #1a2530;
+    --color-bg-toolbar:           #0d141a;
+    --color-bg-input:             #1f2a36;
+    --color-bg-input-alt:         #2b3a4a;
+    --color-bg-button:            #1a242e;
+    --color-bg-button-hover:      #2a3a4a;
+    --color-bg-button-active:     #344657;
+    --color-bg-list-item:         #1a212a;
+    --color-bg-list-item-alt:     #161d24;
+    --color-bg-hover:             #243340;
+    --color-bg-selected:          #2d5a7a;
+
+    /* ---------- Borders (blue-tinted) ------------------------------------ */
+    --color-border:               #2a3d4d;
+    --color-border-input:         #3a4f60;
+    --color-border-subtle:        #1f2a32;
+
+    /* ---------- Text (slight cool tint) ---------------------------------- */
+    --color-text:                 #cbd5da;
+    --color-text-strong:          #ffffff;
+    --color-text-muted:           #8095a0;
+    --color-text-dim:             #5d6b74;
+}
+
+/* -----------------------------------------------------------------------------
+ * OCEAN LIGHT — cool blue accents on cool light blue-gray pastel.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="ocean-light"] {
+    --color-accent-hover-on:      #ffffff;
+    --color-model-preview-bg:     #e5e7eb;
+    --color-asset-preview-bg:     #e5e7eb;
+    --color-tileset-checker-secondary: #555555; /* original palette grey, independent of text contrast */
+    /* ---------- Brand accent (medium blue for light bg contrast) --------- */
+    --color-accent:               #00639e;
+    --color-accent-bright:        #00639e;
+    --color-accent-hover:         #1a608a;
+    --color-accent-shadow:        #d4e6f1;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(46, 134, 193, 0.10);
+    --color-accent-tint-15:       rgba(46, 134, 193, 0.15);
+    --color-accent-tint-25:       rgba(46, 134, 193, 0.25);
+    --color-accent-tint-30:       rgba(46, 134, 193, 0.30);
+    --color-accent-tint-35:       rgba(46, 134, 193, 0.35);
+    --color-accent-tint-40:       rgba(46, 134, 193, 0.40);
+    --color-accent-border:        rgba(46, 134, 193, 0.55);
+    --color-accent-border-mid:    rgba(46, 134, 193, 0.70);
+    --color-accent-border-strong: rgba(46, 134, 193, 0.85);
+    --color-accent-muted:         #00639e;
+    --color-accent-deep:          #1a4e72;
+
+    /* ---------- Link / blue palette -------------------------------------- */
+    --color-link:                 #0066b3;
+    --color-link-bright:          #0078d4;
+    --color-selection-deep:       var(--color-bg-selected);
+    --color-selection-mid:        var(--color-accent-tint-25);
+
+    /* ---------- Danger / red palette ------------------------------------- */
+    --color-warning-text:         #785000;
+    --color-danger-bright:        #a82222;
+    --color-danger-light:         #b02a2a;
+    --color-danger-soft:          #a22020;
+    --color-danger-pressed:       #b30000;
+    --color-danger-bg-deep:       #fde2e2;
+
+    /* ---------- Syntax highlight palette --------------------------------- */
+    --color-syntax-keyword:       #0451a5;
+    --color-syntax-type:          #267f99;
+    --color-syntax-function:      #795e26;
+    --color-syntax-string:        #a31515;
+    --color-syntax-comment:       #008000;
+
+    /* ---------- Surfaces (cool blue-gray tints) -------------------------- */
+    --color-bg-deep:              #ffffff;
+    --color-bg-base:              #daf0ff;
+    --color-bg-panel:             #a5dcff;
+    --color-bg-surface:           #ffffff;
+    --color-bg-menubar:           #ffffff;
+    --color-bg-toolbar:           #abddff;
+    --color-bg-input:             #ffffff;
+    --color-bg-input-alt:         #daf0ff;
+    --color-bg-button:            #86ceff;
+    --color-bg-button-hover:      #69c4ff;
+    --color-bg-button-active:     #4bb8ff;
+    --color-bg-list-item:         #ffffff;
+    --color-bg-list-item-alt:     #f2f4f7;
+    --color-bg-hover:             #c8eaff;
+    --color-bg-selected:          #69c4ff;
+
+    /* ---------- Borders -------------------------------------------------- */
+    --color-border:               #628ca8;
+    --color-border-input:         #00639e;
+    --color-border-subtle:        #628ca8;
+
+    /* ---------- Text (dark on light) ------------------------------------- */
+    --color-text:                 #202633;
+    --color-text-strong:          #101722;
+    --color-text-muted:           #353c47;
+    --color-text-dim:             #424956;
+
+    /* ---------- Semantic status colors ----------------------------------- */
+    --color-success:              #d5ecd5;
+    --color-success-border:       #5cb85c;
+    --color-danger:               #fadbd8;
+    --color-danger-border:        #e74c3c;
+    --color-info:                 #d1ecf1;
+    --color-info-border:          #5bc0de;
+    --color-warning:              #fff3cd;
+    --color-warning-border:       #ddb244;
+
+    /* ---------- Shadows -------------------------------------------------- */
+    --shadow-popup:               0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-modal:               0 8px 32px rgba(0, 0, 0, 0.22);
+    --shadow-inset:               inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* -----------------------------------------------------------------------------
+ * CASCADIA DARK — Pacific NW evergreen, forest green accents on dark surfaces
+ * with a subtle pine tint in the chrome.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="cascadia-dark"] {
+    /* ---------- Brand accent (vivid emerald) ----------------------------- */
+    --color-accent:               #208520;
+    --color-accent-bright:        #51cf66;
+    --color-accent-hover:         #6dde7e;
+    --color-accent-shadow:        #001a08;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(81, 207, 102, 0.10);
+    --color-accent-tint-15:       rgba(81, 207, 102, 0.15);
+    --color-accent-tint-25:       rgba(81, 207, 102, 0.25);
+    --color-accent-tint-30:       rgba(81, 207, 102, 0.30);
+    --color-accent-tint-35:       rgba(81, 207, 102, 0.35);
+    --color-accent-tint-40:       rgba(81, 207, 102, 0.40);
+    --color-accent-border:        rgba(81, 207, 102, 0.50);
+    --color-accent-border-mid:    rgba(81, 207, 102, 0.60);
+    --color-accent-border-strong: rgba(81, 207, 102, 0.80);
+    --color-accent-muted:         #7fcc8a;
+    --color-accent-deep:          #145214;
+
+    /* ---------- Surfaces (green-tinted dark) ----------------------------- */
+    --color-bg-deep:              #001008;
+    --color-bg-base:              #0f1a13;
+    --color-bg-panel:             #0c1610;
+    --color-bg-surface:           #131e17;
+    --color-bg-menubar:           #1a2820;
+    --color-bg-toolbar:           #0c1410;
+    --color-bg-input:             #1a2820;
+    --color-bg-input-alt:         #243828;
+    --color-bg-button:            #162018;
+    --color-bg-button-hover:      #243a2a;
+    --color-bg-button-active:     #2e472e;
+    --color-bg-list-item:         #15201a;
+    --color-bg-list-item-alt:     #121d17;
+    --color-bg-hover:             #243a2a;
+    --color-bg-selected:          #2d5a3a;
+
+    /* ---------- Borders (green-tinted) ----------------------------------- */
+    --color-border:               #2a4530;
+    --color-border-input:         #3a5a40;
+    --color-border-subtle:        #1f2f23;
+
+    /* ---------- Text (slight cool-green tint) ---------------------------- */
+    --color-text:                 #cdd5cf;
+    --color-text-strong:          #ffffff;
+    --color-text-muted:           #8c9a90;
+    --color-text-dim:             #5f6b65;
+}
+
+/* -----------------------------------------------------------------------------
+ * CASCADIA LIGHT — forest green accents on cool green-gray pastel surfaces.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="cascadia-light"] {
+    --color-accent-hover-on:      #ffffff;
+    --color-model-preview-bg:     #e5e7eb;
+    --color-asset-preview-bg:     #e5e7eb;
+    --color-tileset-checker-secondary: #555555; /* original palette grey, independent of text contrast */
+    /* ---------- Brand accent (forest green, visible on light) ------------ */
+    --color-accent:               #006d3b;
+    --color-accent-bright:        #006d3b;
+    --color-accent-hover:         #186818;
+    --color-accent-shadow:        #d4e9d4;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(46, 125, 50, 0.10);
+    --color-accent-tint-15:       rgba(46, 125, 50, 0.15);
+    --color-accent-tint-25:       rgba(46, 125, 50, 0.25);
+    --color-accent-tint-30:       rgba(46, 125, 50, 0.30);
+    --color-accent-tint-35:       rgba(46, 125, 50, 0.35);
+    --color-accent-tint-40:       rgba(46, 125, 50, 0.40);
+    --color-accent-border:        rgba(46, 125, 50, 0.55);
+    --color-accent-border-mid:    rgba(46, 125, 50, 0.70);
+    --color-accent-border-strong: rgba(46, 125, 50, 0.85);
+    --color-accent-muted:         #006d3b;
+    --color-accent-deep:          #0a3d0a;
+
+    /* ---------- Link / blue palette -------------------------------------- */
+    --color-link:                 #0066b3;
+    --color-link-bright:          #0078d4;
+    --color-selection-deep:       var(--color-bg-selected);
+    --color-selection-mid:        var(--color-accent-tint-25);
+
+    /* ---------- Danger / red palette ------------------------------------- */
+    --color-warning-text:         #785000;
+    --color-danger-bright:        #a82222;
+    --color-danger-light:         #b02a2a;
+    --color-danger-soft:          #a22020;
+    --color-danger-pressed:       #b30000;
+    --color-danger-bg-deep:       #fde2e2;
+
+    /* ---------- Syntax highlight palette --------------------------------- */
+    --color-syntax-keyword:       #0451a5;
+    --color-syntax-type:          #267f99;
+    --color-syntax-function:      #795e26;
+    --color-syntax-string:        #a31515;
+    --color-syntax-comment:       #008000;
+
+    /* ---------- Surfaces (cool green-gray tints) ------------------------- */
+    --color-bg-deep:              #ffffff;
+    --color-bg-base:              #d8f6e5;
+    --color-bg-panel:             #a2eac0;
+    --color-bg-surface:           #ffffff;
+    --color-bg-menubar:           #ffffff;
+    --color-bg-toolbar:           #a8ecc4;
+    --color-bg-input:             #ffffff;
+    --color-bg-input-alt:         #d8f6e5;
+    --color-bg-button:            #85e6ac;
+    --color-bg-button-hover:      #64dc96;
+    --color-bg-button-active:     #48ce82;
+    --color-bg-list-item:         #ffffff;
+    --color-bg-list-item-alt:     #f2f4f7;
+    --color-bg-hover:             #c5f0d5;
+    --color-bg-selected:          #64dc96;
+
+    /* ---------- Borders -------------------------------------------------- */
+    --color-border:               #628f76;
+    --color-border-input:         #006d3b;
+    --color-border-subtle:        #628f76;
+
+    /* ---------- Text (dark on light) ------------------------------------- */
+    --color-text:                 #202633;
+    --color-text-strong:          #101722;
+    --color-text-muted:           #353c47;
+    --color-text-dim:             #424956;
+
+    /* ---------- Semantic status colors ----------------------------------- */
+    --color-success:              #d5ecd5;
+    --color-success-border:       #5cb85c;
+    --color-danger:               #fadbd8;
+    --color-danger-border:        #e74c3c;
+    --color-info:                 #d1ecf1;
+    --color-info-border:          #5bc0de;
+    --color-warning:              #fff3cd;
+    --color-warning-border:       #ddb244;
+
+    /* ---------- Shadows -------------------------------------------------- */
+    --shadow-popup:               0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-modal:               0 8px 32px rgba(0, 0, 0, 0.22);
+    --shadow-inset:               inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* -----------------------------------------------------------------------------
+ * UNDERWORLD DARK — deep blood-red accents on dark with subtle crimson tint.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="underworld-dark"] {
+    --color-accent:               #c0392b;
+    --color-accent-bright:        #e74c3c;
+    --color-accent-hover:         #ec5f4f;
+    --color-accent-shadow:        #2c0808;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(231, 76, 60, 0.10);
+    --color-accent-tint-15:       rgba(231, 76, 60, 0.15);
+    --color-accent-tint-25:       rgba(231, 76, 60, 0.25);
+    --color-accent-tint-30:       rgba(231, 76, 60, 0.30);
+    --color-accent-tint-35:       rgba(231, 76, 60, 0.35);
+    --color-accent-tint-40:       rgba(231, 76, 60, 0.40);
+    --color-accent-border:        rgba(231, 76, 60, 0.50);
+    --color-accent-border-mid:    rgba(231, 76, 60, 0.60);
+    --color-accent-border-strong: rgba(231, 76, 60, 0.80);
+    --color-accent-muted:         #d97366;
+    --color-accent-deep:          #7d201a;
+
+    --color-bg-deep:              #0c0303;
+    --color-bg-base:              #1a1010;
+    --color-bg-panel:             #15090a;
+    --color-bg-surface:           #1e1213;
+    --color-bg-menubar:           #2a181a;
+    --color-bg-toolbar:           #15090a;
+    --color-bg-input:             #2a1818;
+    --color-bg-input-alt:         #3a2424;
+    --color-bg-button:            #1f1414;
+    --color-bg-button-hover:      #382828;
+    --color-bg-button-active:     #4a3434;
+    --color-bg-list-item:         #1f1414;
+    --color-bg-list-item-alt:     #1c1010;
+    --color-bg-hover:             #3a262a;
+    --color-bg-selected:          #7d2828;
+
+    --color-border:               #4a2828;
+    --color-border-input:         #5a3434;
+    --color-border-subtle:        #2a1818;
+
+    --color-text:                 #d8cccd;
+    --color-text-strong:          #ffffff;
+    --color-text-muted:           #a08585;
+    --color-text-dim:             #776060;
+}
+
+/* -----------------------------------------------------------------------------
+ * UNDERWORLD LIGHT — deep red accents on red-tinted light pastel.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="underworld-light"] {
+    --color-accent-hover-on:      #ffffff;
+    --color-model-preview-bg:     #e5e7eb;
+    --color-asset-preview-bg:     #e5e7eb;
+    --color-tileset-checker-secondary: #555555; /* original palette grey, independent of text contrast */
+    --color-accent:               #a8172b;
+    --color-accent-bright:        #a8172b;
+    --color-accent-hover:         #8e0000;
+    --color-accent-shadow:        #ffdfdf;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(198, 40, 40, 0.10);
+    --color-accent-tint-15:       rgba(198, 40, 40, 0.15);
+    --color-accent-tint-25:       rgba(198, 40, 40, 0.25);
+    --color-accent-tint-30:       rgba(198, 40, 40, 0.30);
+    --color-accent-tint-35:       rgba(198, 40, 40, 0.35);
+    --color-accent-tint-40:       rgba(198, 40, 40, 0.40);
+    --color-accent-border:        rgba(198, 40, 40, 0.55);
+    --color-accent-border-mid:    rgba(198, 40, 40, 0.70);
+    --color-accent-border-strong: rgba(198, 40, 40, 0.85);
+    --color-accent-muted:         #a8172b;
+    --color-accent-deep:          #6e0a0a;
+
+    --color-link:                 #0066b3;
+    --color-link-bright:          #0078d4;
+    --color-selection-deep:       var(--color-bg-selected);
+    --color-selection-mid:        var(--color-accent-tint-25);
+
+    --color-warning-text:         #785000;
+    --color-danger-bright:        #a82222;
+    --color-danger-light:         #b02a2a;
+    --color-danger-soft:          #a22020;
+    --color-danger-pressed:       #b30000;
+    --color-danger-bg-deep:       #fde2e2;
+
+    --color-syntax-keyword:       #0451a5;
+    --color-syntax-type:          #267f99;
+    --color-syntax-function:      #795e26;
+    --color-syntax-string:        #a31515;
+    --color-syntax-comment:       #008000;
+
+    --color-bg-deep:              #ffffff;
+    --color-bg-base:              #ffe7e9;
+    --color-bg-panel:             #ffc4c8;
+    --color-bg-surface:           #ffffff;
+    --color-bg-menubar:           #ffffff;
+    --color-bg-toolbar:           #ffc1c8;
+    --color-bg-input:             #ffffff;
+    --color-bg-input-alt:         #ffe7e9;
+    --color-bg-button:            #ffabb4;
+    --color-bg-button-hover:      #ff9ca3;
+    --color-bg-button-active:     #ff858f;
+    --color-bg-list-item:         #ffffff;
+    --color-bg-list-item-alt:     #f2f4f7;
+    --color-bg-hover:             #ffd5dc;
+    --color-bg-selected:          #ff9ca3;
+
+    --color-border:               #a2737d;
+    --color-border-input:         #a8172b;
+    --color-border-subtle:        #a2737d;
+
+    --color-text:                 #202633;
+    --color-text-strong:          #101722;
+    --color-text-muted:           #353c47;
+    --color-text-dim:             #424956;
+
+    --color-success:              #d5ecd5;
+    --color-success-border:       #5cb85c;
+    --color-danger:               #fadbd8;
+    --color-danger-border:        #e74c3c;
+    --color-info:                 #d1ecf1;
+    --color-info-border:          #5bc0de;
+    --color-warning:              #fff3cd;
+    --color-warning-border:       #ddb244;
+
+    --shadow-popup:               0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-modal:               0 8px 32px rgba(0, 0, 0, 0.22);
+    --shadow-inset:               inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* -----------------------------------------------------------------------------
+ * CREAMSICLE DARK — bright orange accents on warm-orange-tinted dark.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="creamsicle-dark"] {
+    --color-accent:               #e67e22;
+    --color-accent-bright:        #ff9f43;
+    --color-accent-hover:         #ffb06f;
+    --color-accent-shadow:        #2a1500;
+    --color-accent-on:            #201006;
+    --color-accent-tint-10:       rgba(255, 159, 67, 0.10);
+    --color-accent-tint-15:       rgba(255, 159, 67, 0.15);
+    --color-accent-tint-25:       rgba(255, 159, 67, 0.25);
+    --color-accent-tint-30:       rgba(255, 159, 67, 0.30);
+    --color-accent-tint-35:       rgba(255, 159, 67, 0.35);
+    --color-accent-tint-40:       rgba(255, 159, 67, 0.40);
+    --color-accent-border:        rgba(255, 159, 67, 0.50);
+    --color-accent-border-mid:    rgba(255, 159, 67, 0.60);
+    --color-accent-border-strong: rgba(255, 159, 67, 0.80);
+    --color-accent-muted:         #f0b58c;
+    --color-accent-deep:          #a05010;
+
+    --color-bg-deep:              #0a0500;
+    --color-bg-base:              #1a1610;
+    --color-bg-panel:             #150f08;
+    --color-bg-surface:           #1e1810;
+    --color-bg-menubar:           #2a1f15;
+    --color-bg-toolbar:           #150f08;
+    --color-bg-input:             #2a1f18;
+    --color-bg-input-alt:         #3a2c20;
+    --color-bg-button:            #1f1810;
+    --color-bg-button-hover:      #382c20;
+    --color-bg-button-active:     #4a3c2c;
+    --color-bg-list-item:         #1f1810;
+    --color-bg-list-item-alt:     #1c1610;
+    --color-bg-hover:             #3a2c20;
+    --color-bg-selected:          #804020;
+
+    --color-border:               #4a3826;
+    --color-border-input:         #5a4530;
+    --color-border-subtle:        #2a201a;
+
+    --color-text:                 #d8d0cc;
+    --color-text-strong:          #ffffff;
+    --color-text-muted:           #a0928a;
+    --color-text-dim:             #706357;
+}
+
+/* -----------------------------------------------------------------------------
+ * CREAMSICLE LIGHT — deep orange accents on warm cream pastel
+ * (the namesake: vanilla cream + tangerine).
+ * --------------------------------------------------------------------------- */
+:root[data-theme="creamsicle-light"] {
+    --color-accent-hover-on:      #ffffff;
+    --color-model-preview-bg:     #e5e7eb;
+    --color-asset-preview-bg:     #e5e7eb;
+    --color-tileset-checker-secondary: #555555; /* original palette grey, independent of text contrast */
+    --color-accent:               #a03e00;
+    --color-accent-bright:        #a03e00;
+    --color-accent-hover:         #9c500c;
+    --color-accent-shadow:        #ffe8d0;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(211, 84, 0, 0.10);
+    --color-accent-tint-15:       rgba(211, 84, 0, 0.15);
+    --color-accent-tint-25:       rgba(211, 84, 0, 0.25);
+    --color-accent-tint-30:       rgba(211, 84, 0, 0.30);
+    --color-accent-tint-35:       rgba(211, 84, 0, 0.35);
+    --color-accent-tint-40:       rgba(211, 84, 0, 0.40);
+    --color-accent-border:        rgba(211, 84, 0, 0.55);
+    --color-accent-border-mid:    rgba(211, 84, 0, 0.70);
+    --color-accent-border-strong: rgba(211, 84, 0, 0.85);
+    --color-accent-muted:         #a03e00;
+    --color-accent-deep:          #6e2a00;
+
+    --color-link:                 #0066b3;
+    --color-link-bright:          #0078d4;
+    --color-selection-deep:       var(--color-bg-selected);
+    --color-selection-mid:        var(--color-accent-tint-25);
+
+    --color-warning-text:         #785000;
+    --color-danger-bright:        #a82222;
+    --color-danger-light:         #b02a2a;
+    --color-danger-soft:          #a22020;
+    --color-danger-pressed:       #b30000;
+    --color-danger-bg-deep:       #fde2e2;
+
+    --color-syntax-keyword:       #0451a5;
+    --color-syntax-type:          #267f99;
+    --color-syntax-function:      #795e26;
+    --color-syntax-string:        #a31515;
+    --color-syntax-comment:       #008000;
+
+    --color-bg-deep:              #ffffff;
+    --color-bg-base:              #ffeed6;
+    --color-bg-panel:             #ffd29d;
+    --color-bg-surface:           #ffffff;
+    --color-bg-menubar:           #ffffff;
+    --color-bg-toolbar:           #ffd09b;
+    --color-bg-input:             #ffffff;
+    --color-bg-input-alt:         #ffeed6;
+    --color-bg-button:            #ffc078;
+    --color-bg-button-hover:      #ffb45c;
+    --color-bg-button-active:     #ffa43d;
+    --color-bg-list-item:         #ffffff;
+    --color-bg-list-item-alt:     #f2f4f7;
+    --color-bg-hover:             #ffe0b6;
+    --color-bg-selected:          #ffb45c;
+
+    --color-border:               #a48660;
+    --color-border-input:         #a03e00;
+    --color-border-subtle:        #a48660;
+
+    --color-text:                 #202633;
+    --color-text-strong:          #101722;
+    --color-text-muted:           #353c47;
+    --color-text-dim:             #424956;
+
+    --color-success:              #d5ecd5;
+    --color-success-border:       #5cb85c;
+    --color-danger:               #fadbd8;
+    --color-danger-border:        #e74c3c;
+    --color-info:                 #d1ecf1;
+    --color-info-border:          #5bc0de;
+    --color-warning:              #fff3cd;
+    --color-warning-border:       #ddb244;
+
+    --shadow-popup:               0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-modal:               0 8px 32px rgba(0, 0, 0, 0.22);
+    --shadow-inset:               inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* -----------------------------------------------------------------------------
+ * ROYALTY DARK — royal purple primary with gold trim. Text & highlights are
+ * vibrant purple; panel/input borders and accent outlines are gold.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="royalty-dark"] {
+    /* ---------- Brand accent (royal purple text/highlights) -------------- */
+    --color-accent:               #7d3c98;
+    --color-accent-bright:        #af7ac5;
+    --color-accent-hover:         #c39bd3;
+    --color-accent-shadow:        #1a0028;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(175, 122, 197, 0.10);
+    --color-accent-tint-15:       rgba(175, 122, 197, 0.15);
+    --color-accent-tint-25:       rgba(175, 122, 197, 0.25);
+    --color-accent-tint-30:       rgba(175, 122, 197, 0.30);
+    --color-accent-tint-35:       rgba(175, 122, 197, 0.35);
+    --color-accent-tint-40:       rgba(175, 122, 197, 0.40);
+
+    /* ---------- GOLD TRIM: accent borders are gold-tinted ---------------- */
+    --color-accent-border:        rgba(212, 175, 55, 0.55);
+    --color-accent-border-mid:    rgba(212, 175, 55, 0.70);
+    --color-accent-border-strong: rgba(212, 175, 55, 0.90);
+
+    --color-accent-muted:         #c8a8d4;
+    --color-accent-deep:          #5b2c70;
+
+    /* ---------- Surfaces (purple-tinted dark) ---------------------------- */
+    --color-bg-deep:              #0a0414;
+    --color-bg-base:              #1a0f2e;
+    --color-bg-panel:             #150826;
+    --color-bg-surface:           #20132d;
+    --color-bg-menubar:           #2e1a3e;
+    --color-bg-toolbar:           #150826;
+    --color-bg-input:             #2a1838;
+    --color-bg-input-alt:         #382248;
+    --color-bg-button:            #1f1130;
+    --color-bg-button-hover:      #3a2848;
+    --color-bg-button-active:     #4c3858;
+    --color-bg-list-item:         #1e1228;
+    --color-bg-list-item-alt:     #1a0f22;
+    --color-bg-hover:             #3a2848;
+    --color-bg-selected:          #5a2580;
+
+    /* ---------- GOLD TRIM: panel/input borders are gold ------------------ */
+    --color-border:               #6e5510;
+    --color-border-input:         #b8860b;
+    --color-border-subtle:        #3d2f08;
+
+    /* ---------- Text (purple-tinted whites) ------------------------------ */
+    --color-text:                 #d8cce0;
+    --color-text-strong:          #ffffff;
+    --color-text-muted:           #9c8aab;
+    --color-text-dim:             #70617d;
+}
+
+/* -----------------------------------------------------------------------------
+ * ROYALTY LIGHT — deep purple primary with gold trim on light purple pastel.
+ * --------------------------------------------------------------------------- */
+:root[data-theme="royalty-light"] {
+    --color-accent-hover-on:      #ffffff;
+    --color-model-preview-bg:     #e5e7eb;
+    --color-asset-preview-bg:     #e5e7eb;
+    --color-tileset-checker-secondary: #555555; /* original palette grey, independent of text contrast */
+    /* ---------- Brand accent (deep purple visible on light) -------------- */
+    --color-accent:               #66229b;
+    --color-accent-bright:        #66229b;
+    --color-accent-hover:         #5b2c70;
+    --color-accent-shadow:        #f0e0fa;
+    --color-accent-on:            #ffffff;
+    --color-accent-tint-10:       rgba(142, 68, 173, 0.10);
+    --color-accent-tint-15:       rgba(142, 68, 173, 0.15);
+    --color-accent-tint-25:       rgba(142, 68, 173, 0.25);
+    --color-accent-tint-30:       rgba(142, 68, 173, 0.30);
+    --color-accent-tint-35:       rgba(142, 68, 173, 0.35);
+    --color-accent-tint-40:       rgba(142, 68, 173, 0.40);
+
+    /* ---------- GOLD TRIM: accent borders are gold-tinted ---------------- */
+    --color-accent-border:        rgba(184, 134, 11, 0.65);
+    --color-accent-border-mid:    rgba(184, 134, 11, 0.80);
+    --color-accent-border-strong: rgba(184, 134, 11, 0.95);
+
+    --color-accent-muted:         #66229b;
+    --color-accent-deep:          #4a0d6e;
+
+    /* ---------- Link / blue palette -------------------------------------- */
+    --color-link:                 #0066b3;
+    --color-link-bright:          #0078d4;
+    --color-selection-deep:       var(--color-bg-selected);
+    --color-selection-mid:        var(--color-accent-tint-25);
+
+    /* ---------- Danger / red palette ------------------------------------- */
+    --color-warning-text:         #785000;
+    --color-danger-bright:        #a82222;
+    --color-danger-light:         #b02a2a;
+    --color-danger-soft:          #a22020;
+    --color-danger-pressed:       #b30000;
+    --color-danger-bg-deep:       #fde2e2;
+
+    /* ---------- Syntax highlight palette --------------------------------- */
+    --color-syntax-keyword:       #0451a5;
+    --color-syntax-type:          #267f99;
+    --color-syntax-function:      #795e26;
+    --color-syntax-string:        #a31515;
+    --color-syntax-comment:       #008000;
+
+    /* ---------- Surfaces (light purple pastel) --------------------------- */
+    --color-bg-deep:              #ffffff;
+    --color-bg-base:              #f4eaff;
+    --color-bg-panel:             #e4ceff;
+    --color-bg-surface:           #ffffff;
+    --color-bg-menubar:           #ffffff;
+    --color-bg-toolbar:           #dfc2ff;
+    --color-bg-input:             #ffffff;
+    --color-bg-input-alt:         #f4eaff;
+    --color-bg-button:            #dbbaff;
+    --color-bg-button-hover:      #d2adff;
+    --color-bg-button-active:     #c79aff;
+    --color-bg-list-item:         #ffffff;
+    --color-bg-list-item-alt:     #f2f4f7;
+    --color-bg-hover:             #ebd6ff;
+    --color-bg-selected:          #d2adff;
+
+    /* ---------- GOLD TRIM: panel/input borders are gold ------------------ */
+    --color-border:               #9e852b;
+    --color-border-input:         #66229b;
+    --color-border-subtle:        #9e852b;
+
+    /* ---------- Text (dark on light) ------------------------------------- */
+    --color-text:                 #202633;
+    --color-text-strong:          #101722;
+    --color-text-muted:           #353c47;
+    --color-text-dim:             #424956;
+
+    /* ---------- Semantic status colors ----------------------------------- */
+    --color-success:              #d5ecd5;
+    --color-success-border:       #5cb85c;
+    --color-danger:               #fadbd8;
+    --color-danger-border:        #e74c3c;
+    --color-info:                 #d1ecf1;
+    --color-info-border:          #5bc0de;
+    --color-warning:              #fff3cd;
+    --color-warning-border:       #ddb244;
+
+    /* ---------- Shadows -------------------------------------------------- */
+    --shadow-popup:               0 4px 12px rgba(0, 0, 0, 0.15);
+    --shadow-modal:               0 8px 32px rgba(0, 0, 0, 0.22);
+    --shadow-inset:               inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* Placeholder for future palette additions — copy a block above and edit
+ * the accent + token values for that palette/mode. Don't forget to add the
+ * new "<palette>-light" name to the multi-selector light-mode overrides
+ * below + in styles.css. */
+
+/* =============================================================================
+ * Reusable utility classes built on the token system.
+ *
+ * Components in src/ should prefer these classes over inline styles. New
+ * patterns we add (e.g. .rr-modal-header, .rr-gold-dropdown) should be added
+ * here, not duplicated inline across files.
+ * ============================================================================= */
+
+/* ---------- Form grid layout (consistent label/input alignment) ---------- */
+
+/* Two-column form: labels in column 1 (right-aligned, fixed width), controls
+ * in column 2 (stretchy). Use .rr-form-grid-pair to split into two side-by-side
+ * label/input groups in one row. Use .rr-form-grid-full for fields that should
+ * span both columns (Name, Description). Replaces the wobbly .form-row +
+ * .form-group + .form-group-fixed combination that produced inconsistent
+ * indentation depending on label length. */
+.rr-form-grid {
+    display: grid;
+    grid-template-columns: minmax(80px, auto) 1fr;
+    column-gap: 12px;
+    row-gap: 10px;
+    align-items: center;
+}
+html[data-ui-text="13"] { --author-text-size:13px; }
+html[data-ui-text="14"] { --author-text-size:14px; }
+html[data-ui-text="16"] { --author-text-size:16px; }
+html[data-ui-text="18"] { --author-text-size:18px; }
+html[data-ui-text] :is(.rr-modal, .event-editor-container, .database-window) :is(input,textarea,select,label,p,strong,button),
+html[data-ui-text] :is(.event-header-label,.command-name,.command-description,.command-desc,.database-field-label,.database-field-value) {
+    font-size:var(--author-text-size) !important;
+}
+.rr-modal-footer { flex-shrink:0;display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap; }
+.database-footer { justify-content:flex-end; }
+.rr-form-grid > label,
+.rr-form-grid > .rr-form-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-base);
+    text-align: right;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+.rr-form-grid > .rr-form-full {
+    grid-column: 1 / -1;
+}
+/* Two-up: row of "label: input    label: input" with even widths. */
+.rr-form-grid > .rr-form-pair {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(80px, auto) 1fr minmax(80px, auto) 1fr;
+    column-gap: 12px;
+    align-items: center;
+}
+/* Four-up: same idea, four "label: input" pairs in one row. Used for tight
+ * groups of related fields where individual stacking would waste vertical
+ * space and feel airy. The four input cells share width evenly via 1fr each. */
+.rr-form-grid > .rr-form-quad {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns:
+        minmax(70px, auto) minmax(0, 1fr)
+        minmax(50px, auto) minmax(0, 1fr)
+        minmax(60px, auto) minmax(0, 1fr)
+        minmax(70px, auto) minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: center;
+}
+.rr-form-grid > .rr-form-pair > label,
+.rr-form-grid > .rr-form-pair > .rr-form-label,
+.rr-form-grid > .rr-form-quad > label,
+.rr-form-grid > .rr-form-quad > .rr-form-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-base);
+    text-align: right;
+    font-weight: 600;
+    white-space: nowrap;
+}
+/* Inputs/selects/textareas inside the grid fill their cell unless capped. */
+.rr-form-grid input[type="text"],
+.rr-form-grid input[type="number"],
+.rr-form-grid input[type="email"],
+.rr-form-grid select,
+.rr-form-grid textarea,
+.rr-form-grid .rr-form-pair input[type="text"],
+.rr-form-grid .rr-form-pair input[type="number"],
+.rr-form-grid .rr-form-pair select,
+.rr-form-grid .rr-form-quad input[type="text"],
+.rr-form-grid .rr-form-quad input[type="number"],
+.rr-form-grid .rr-form-quad select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* ---------- Form controls ------------------------------------------------- */
+
+/* Global theming for every native <select>. We strip the OS chrome with
+ * `appearance: none` and draw our own gold caret via background-image so the
+ * collapsed state stays consistent across the app. Option entries also use
+ * theme tokens; Chromium honors those rules for its popup (the OS highlight
+ * on the focused option is the one piece we can't fully repaint without a
+ * full custom replacement -- use .anim-gold-dropdown + _attachGoldDropdown
+ * for instances where total popup control matters). */
+select {
+    background-color: var(--color-bg-input);
+    border: 1px solid var(--color-accent-border);
+    color: var(--color-text-strong);
+    border-radius: var(--radius-md);
+    padding: 4px 22px 4px 8px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    /* color-scheme forces Chromium's OS popup into the matching variant.
+       accent-color overrides the focused option's highlight to our gold.
+       Light theme overrides color-scheme to 'light' further below. */
+    color-scheme: dark;
+    accent-color: var(--color-accent);
+    /* Gold caret indicator drawn via two background gradients */
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--color-accent-bright) 50%),
+        linear-gradient(135deg, var(--color-accent-bright) 50%, transparent 50%);
+    background-position: calc(100% - 12px) calc(50% - 2px), calc(100% - 7px) calc(50% - 2px);
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    outline: none;
+    transition: border-color var(--ease-base);
+}
+select:hover  { border-color: var(--color-accent-border-strong); }
+select:focus  { border-color: var(--color-accent-bright); }
+
+select option,
+option {
+    background: var(--color-bg-panel);
+    color: var(--color-text-strong);
+    padding: 4px 8px;
+    font-weight: 600;
+}
+select option:checked,
+option:checked {
+    background: var(--color-accent-tint-25);
+    color: var(--color-text-strong);
+    box-shadow: 0 0 10px 100px var(--color-accent-tint-25) inset;
+}
+select option:hover,
+option:hover {
+    background: var(--color-accent-tint-15);
+    color: var(--color-text-strong);
+}
+
+.rr-opt-palette-wrap {
+    position: relative;
+    width: 100%;
+}
+.rr-opt-palette-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-accent-border);
+    color: var(--color-text-strong);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: border-color var(--ease-base);
+}
+.rr-opt-palette-trigger:hover,
+.rr-opt-palette-trigger:focus {
+    border-color: var(--color-accent-bright);
+}
+.rr-opt-palette-trigger-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.rr-opt-palette-caret {
+    color: var(--color-accent-bright);
+    font-size: 10px;
+}
+.rr-opt-palette-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 10600;
+    background: var(--color-bg-panel);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+}
+.rr-opt-palette-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    background: var(--color-bg-panel);
+    color: var(--color-text-strong);
+    border: none;
+    border-bottom: 1px solid var(--color-border-subtle);
+    text-align: left;
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    font-family: inherit;
+}
+.rr-opt-palette-item:last-child {
+    border-bottom: none;
+}
+.rr-opt-palette-item:hover {
+    background: var(--color-accent-tint-15);
+}
+.rr-opt-palette-item.is-selected {
+    background: var(--color-accent-tint-25);
+    box-shadow: 0 0 10px 100px var(--color-accent-tint-25) inset;
+}
+.rr-opt-palette-swatches,
+.rr-opt-palette-trigger-swatches {
+    display: inline-flex;
+    gap: 3px;
+    flex: 0 0 auto;
+}
+.rr-opt-palette-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.rr-opt-language-wrap {
+    position: relative;
+    width: 100%;
+}
+.rr-opt-language-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-accent-border);
+    color: var(--color-text-strong);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: border-color var(--ease-base);
+}
+.rr-opt-language-trigger:hover,
+.rr-opt-language-trigger:focus {
+    border-color: var(--color-accent-bright);
+}
+.rr-opt-language-trigger-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.rr-opt-language-caret {
+    color: var(--color-accent-bright);
+    font-size: 10px;
+}
+.rr-opt-language-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 10600;
+    background: var(--color-bg-panel);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+}
+.rr-opt-language-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    background: var(--color-bg-panel);
+    color: var(--color-text-strong);
+    border: none;
+    border-bottom: 1px solid var(--color-border-subtle);
+    text-align: left;
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    font-family: inherit;
+}
+.rr-opt-language-item:last-child {
+    border-bottom: none;
+}
+.rr-opt-language-item:hover {
+    background: var(--color-accent-tint-15);
+}
+.rr-opt-language-item.is-selected {
+    background: var(--color-accent-tint-25);
+    box-shadow: 0 0 10px 100px var(--color-accent-tint-25) inset;
+}
+.rr-lang-flag {
+    width: 21px;
+    height: 14px;
+    flex: 0 0 auto;
+    border-radius: 2px;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.25) inset;
+}
+
+.rr-input,
+.rr-select {
+    width: 100%;
+    padding: var(--space-2);
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border-input);
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color var(--ease-base);
+}
+.rr-input:focus,
+.rr-select:focus {
+    border-color: var(--color-accent-border-strong);
+}
+
+.nw-version-menu {
+    position: fixed;
+    z-index: 20000;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    background: var(--color-bg-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-popup);
+}
+.nw-version-menu[hidden] {
+    display: none;
+}
+.nw-version-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+}
+.nw-version-option:hover,
+.nw-version-option.is-active {
+    background: var(--color-accent-tint-15);
+    color: var(--color-text-strong);
+}
+.nw-version-number {
+    font-weight: 600;
+}
+.nw-version-date {
+    color: var(--color-text-muted);
+    font-size: 10px;
+}
+.nw-version-message {
+    padding: 7px 8px;
+    color: var(--color-text-muted);
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+/* Checkbox: black with white checkmark, gold border accent.
+ * Applied globally to every input[type="checkbox"] -- the app's "default"
+ * checkbox look. Pre-existing inline styling like `cursor: pointer` continues
+ * to compose normally. */
+input[type="checkbox"],
+.rr-checkbox {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    position: relative;
+    margin: 0;
+    vertical-align: middle;
+    transition: border-color var(--ease-fast);
+}
+input[type="checkbox"]:hover,
+.rr-checkbox:hover {
+    border-color: var(--color-accent-border-strong);
+}
+input[type="checkbox"]:checked::after,
+.rr-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: -1px;
+    width: 4px;
+    height: 9px;
+    border: solid var(--color-text-strong);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+input[type="checkbox"]:disabled,
+.rr-checkbox:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Radio buttons: same family as the checkbox — black fill, gold border accent,
+ * gold dot when checked. Applied globally so every `<input type="radio">` in
+ * the app gets the theme treatment without per-instance edits. */
+input[type="radio"],
+.rr-radio {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-accent-border);
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    margin: 0;
+    vertical-align: middle;
+    transition: border-color var(--ease-fast);
+}
+input[type="radio"]:hover,
+.rr-radio:hover {
+    border-color: var(--color-accent-border-strong);
+}
+input[type="radio"]:checked::after,
+.rr-radio:checked::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--color-accent-bright);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+/* Range slider: dark track with gold-accent thumb. Applied to all
+ * <input type="range"> so the app's sliders match the rest of the theme. */
+input[type="range"],
+.rr-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 20px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+    outline: none;
+}
+input[type="range"]::-webkit-slider-runnable-track,
+.rr-range::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border-input);
+    border-radius: 999px;
+}
+input[type="range"]::-moz-range-track,
+.rr-range::-moz-range-track {
+    height: 4px;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border-input);
+    border-radius: 999px;
+}
+input[type="range"]::-webkit-slider-thumb,
+.rr-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--color-accent-bright);
+    border: 1px solid var(--color-accent-border-strong);
+    border-radius: 50%;
+    margin-top: -6px;
+    cursor: pointer;
+    transition: transform var(--ease-fast);
+}
+input[type="range"]::-moz-range-thumb,
+.rr-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    background: var(--color-accent-bright);
+    border: 1px solid var(--color-accent-border-strong);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform var(--ease-fast);
+}
+input[type="range"]:hover::-webkit-slider-thumb,
+.rr-range:hover::-webkit-slider-thumb {
+    transform: scale(1.15);
+}
+input[type="range"]:hover::-moz-range-thumb,
+.rr-range:hover::-moz-range-thumb {
+    transform: scale(1.15);
+}
+input[type="range"]:disabled,
+.rr-range:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+input[type="radio"]:disabled,
+.rr-radio:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ---------- Buttons ------------------------------------------------------- */
+
+.rr-button {
+    padding: 7px 18px;
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border-input);
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    transition: background var(--ease-base), border-color var(--ease-base);
+}
+.rr-button:hover {
+    background: var(--color-accent-tint-25);
+    border-color: var(--color-accent);
+}
+
+.rr-button-primary {
+    padding: 7px 18px;
+    background: var(--color-accent);
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent-on);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: bold;
+    transition: background var(--ease-base);
+}
+.rr-button-primary:hover {
+    background: color-mix(in srgb, var(--color-accent) 90%, #000);
+}
+
+.rr-button-danger {
+    padding: 7px 18px;
+    background: var(--color-danger-bg-deep);
+    border: 1px solid var(--color-danger-border);
+    color: var(--color-danger-light);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    transition: color var(--ease-base), border-color var(--ease-base), background var(--ease-base);
+}
+.rr-button-danger:hover {
+    color: var(--color-danger-bright);
+    border-color: var(--color-danger-bright);
+    background: var(--color-danger);
+}
+
+/* Secondary modal button -- pairs with .rr-button-primary at the same physical
+ * size (7px x 18px) so Cancel never looks shrunken next to Save/OK in a modal
+ * footer. Same gold-hover convention as the chip family. */
+.rr-btn-secondary {
+    padding: 7px 18px;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border-input);
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    transition: color var(--ease-base), border-color var(--ease-base);
+}
+.rr-btn-secondary:hover {
+    color: var(--color-accent-bright);
+    border-color: var(--color-accent-bright);
+}
+.rr-btn-secondary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.rr-btn-secondary:disabled:hover {
+    color: var(--color-text);
+    border-color: var(--color-border-input);
+}
+
+.rr-number-stepper {
+    display: flex;
+    width: 100%;
+    overflow: hidden;
+    background: var(--color-bg-input-alt);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-md);
+    transition: border-color var(--ease-base), box-shadow var(--ease-base);
+}
+.rr-number-stepper:focus-within {
+    border-color: var(--color-accent-border-strong);
+    box-shadow: 0 0 0 1px var(--color-accent-tint-15);
+}
+.rr-number-stepper-input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px;
+    background: transparent;
+    border: 0;
+    color: var(--color-text);
+    font-size: 12px;
+    outline: none;
+    appearance: textfield;
+}
+.rr-number-stepper-input::-webkit-inner-spin-button,
+.rr-number-stepper-input::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+.rr-number-stepper-buttons {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    width: 28px;
+    border-left: 1px solid var(--color-border-input);
+}
+.rr-number-stepper-buttons button {
+    padding: 0;
+    background: var(--color-bg-button);
+    border: 0;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: 8px;
+    line-height: 1;
+}
+.rr-number-stepper-buttons button + button {
+    border-top: 1px solid var(--color-border-input);
+}
+.rr-number-stepper-buttons button:hover,
+.rr-number-stepper-buttons button:focus-visible {
+    background: var(--color-accent-tint-25);
+    color: var(--color-accent-bright);
+    outline: none;
+}
+/* Every number field wears the themed stepper (NumberSteppers.js wraps the
+   ones not authored with it), so the browser's own spinner never shows. */
+input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+.rr-number-stepper-auto {
+    display: inline-flex;
+    vertical-align: middle;
+    box-sizing: border-box;
+}
+/* Conditional forms hide the original input; its generated controls follow. */
+.rr-number-stepper-auto:has(> input[hidden], > input[style*="display: none"], > input[style*="display:none"]) {
+    display: none;
+}
+/* The same for a themed dropdown: hiding the select hides its trigger. */
+.rr-shim-wrapper:has(> select[hidden]) {
+    display: none !important;
+}
+.rr-number-stepper-auto .rr-number-stepper-input {
+    padding: 4px 6px;
+    font-size: inherit;
+}
+.rr-number-stepper-auto .rr-number-stepper-buttons {
+    width: 22px;
+}
+.rr-number-stepper-auto .rr-number-stepper-buttons button {
+    font-size: 7px;
+}
+
+.rr-number-stepper-compact {
+    border-radius: 3px;
+}
+.rr-number-stepper-compact .rr-number-stepper-input {
+    width: 100%;
+    padding: 3px 4px;
+    font-size: 10px;
+}
+.rr-number-stepper-compact .rr-number-stepper-buttons {
+    width: 20px;
+}
+.rr-number-stepper-compact .rr-number-stepper-buttons button {
+    font-size: 6px;
+}
+
+/* Input-affix browse button -- the "..." (or "Browse") button glued to the
+ * right edge of a text input. Sized to match input vertical height (6px x 12px,
+ * 12px font) so it stays flush. Black fill keeps the input itself visually
+ * dominant; hover lifts the affix to gold. */
+.rr-btn-browse {
+    padding: 6px 12px;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border-input);
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color var(--ease-base), border-color var(--ease-base);
+}
+.rr-btn-browse:hover {
+    color: var(--color-accent-bright);
+    border-color: var(--color-accent-bright);
+}
+.rr-btn-browse:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.rr-btn-browse:disabled:hover {
+    color: var(--color-text);
+    border-color: var(--color-border-input);
+}
+
+/* Chip buttons -- compact secondary actions inside lists / table rows.
+ *
+ * Pattern: solid black fill so they stay distinct from the row + panel behind
+ * them, muted bold text in normal state, only the border + text recolor on
+ * hover so they "wake up" with a clear directional signal.
+ *
+ *  .rr-btn-chip          gold hover (safe / non-destructive)
+ *  .rr-btn-chip-danger   red  hover (destructive)
+ *
+ * Established for the SE & Flash Timings Edit/Remove buttons; reuse anywhere
+ * a row needs Edit/Remove/Configure-style actions. Avoids the over-saturated
+ * "filled gold button" look for ubiquitous secondary actions.
+ */
+.rr-btn-chip,
+.rr-btn-chip-danger {
+    padding: 3px 12px;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border-input);
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color var(--ease-base), border-color var(--ease-base), background var(--ease-base);
+}
+.rr-btn-chip:hover {
+    color: var(--color-accent-bright);
+    border-color: var(--color-accent-bright);
+}
+.rr-btn-chip-danger:hover {
+    color: var(--color-danger-bright);
+    border-color: var(--color-danger-bright);
+}
+.rr-btn-chip:disabled,
+.rr-btn-chip-danger:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.rr-btn-chip:disabled:hover,
+.rr-btn-chip-danger:disabled:hover {
+    color: var(--color-text);
+    border-color: var(--color-border-input);
+}
+
+/* Trait editor rows -- one shared grid (radio | label | control | prefix |
+ * value | unit) so every tab's columns land on the same vertical lines
+ * whatever mix of selects and numbers a row carries. */
+.rr-trait-row {
+    display: grid;
+    grid-template-columns: 16px 118px minmax(0, 1fr) 14px 84px 24px;
+    gap: 10px;
+    align-items: center;
+}
+.rr-trait-row + .rr-trait-row {
+    margin-top: 12px;
+}
+.rr-trait-row .rr-trait-label {
+    color: var(--color-text-strong);
+    font-size: var(--font-size-base);
+}
+/* The dropdown shim wraps each select in .rr-shim-wrapper; both the wrapper
+ * and the select must fill the control column or long state/skill names
+ * collapse the field to its shortest option. */
+.rr-trait-row .rr-trait-control > select,
+.rr-trait-row .rr-trait-control .rr-shim-wrapper,
+.rr-trait-row .rr-trait-control .rr-shim-wrapper > select,
+.rr-trait-row .rr-trait-value > input {
+    width: 100%;
+    box-sizing: border-box;
+}
+.rr-trait-row .rr-trait-prefix,
+.rr-trait-row .rr-trait-unit {
+    color: var(--color-text-muted);
+    text-align: center;
+}
+/* A dropdown-less row's number sits in the control column at value width. */
+.rr-trait-row .rr-trait-lone-value {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.rr-trait-row .rr-trait-lone-value > input {
+    width: 84px;
+    box-sizing: border-box;
+}
+@media (max-width: 540px) {
+    .rr-trait-row {
+        grid-template-columns: 16px 88px minmax(0, 1fr) 10px 64px 20px;
+        gap: 6px;
+    }
+}
+
+/* The collapse sound belongs to the Collapse Effect row above it: same grid
+ * columns, drawn closer and with a quieter label so it reads as a detail of
+ * that row rather than a trait of its own. It carries no radio, so its first
+ * column stays empty. */
+.rr-trait-row.rr-trait-subrow {
+    margin-top: 6px;
+}
+.rr-trait-row.rr-trait-subrow .rr-trait-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+.rr-trait-row .collapse-se-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+}
+.rr-trait-row .collapse-se-button .collapse-se-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rr-trait-row .collapse-se-icon {
+    flex: 0 0 auto;
+}
+
+/* ---------- Modal ---------------------------------------------------------- */
+
+.rr-modal-overlay {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 10500;
+    align-items: center;
+    justify-content: center;
+}
+.rr-modal {
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-accent-tint-40);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-modal);
+    max-height: 88vh;
+    /* Inline widths (width: 600px etc.) stay honest on narrow windows. */
+    max-width: calc(100vw - 16px);
+}
+.rr-modal-header {
+    background: var(--color-bg-deep);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+/* Tabbed trait/effect editors keep their frame while their body scrolls. */
+.rr-modal:is(.trait-editor-modal, .effect-editor-modal) {
+    height: min(500px, 88vh);
+    overflow: hidden;
+}
+.rr-modal:is(.trait-editor-modal, .effect-editor-modal) > :not(.rr-modal-body) {
+    flex-shrink: 0;
+}
+.rr-modal-title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-text-strong);
+    letter-spacing: 0.5px;
+}
+.rr-modal-close {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: color var(--ease-base);
+}
+.rr-modal-close:hover {
+    color: var(--color-accent-bright);
+}
+.rr-modal-body {
+    padding: var(--space-4) var(--space-5);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+.rr-modal-footer {
+    background: var(--color-bg-deep);
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--color-border);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+/* Project resource catalog */
+.rr-resource-modal {
+    width: min(1180px, calc(100vw - 24px));
+    height: min(760px, calc(100vh - 24px));
+    overflow: hidden;
+}
+.rr-resource-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 180px minmax(300px, 1fr) 330px;
+    background: var(--color-bg-surface);
+}
+.rr-resource-folders {
+    min-width: 0;
+    overflow-y: auto;
+    padding: 6px;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-bg-panel);
+}
+.rr-resource-folder {
+    width: 100%;
+    padding: 7px 9px;
+    border: 0;
+    border-left: 3px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 11px;
+    text-align: left;
+    cursor: pointer;
+}
+.rr-resource-folder:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-strong);
+}
+.rr-resource-folder.active {
+    border-left-color: var(--color-accent-bright);
+    background: var(--color-selection-deep);
+    color: var(--color-text-strong);
+    font-weight: 650;
+}
+.rr-resource-browser-host {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-right: 1px solid var(--color-border);
+}
+.rr-resource-file.rr-resource-selected {
+    background-color: var(--color-selection-deep) !important;
+    color: var(--color-text-strong) !important;
+    box-shadow: inset 3px 0 0 var(--color-accent-bright);
+}
+.rr-resource-preview {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    overflow-y: auto;
+    background: linear-gradient(150deg, var(--color-bg-panel), var(--color-bg-base));
+}
+.rr-resource-preview-stage {
+    flex: 1;
+    min-height: 210px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-deep);
+    background-image: linear-gradient(45deg, var(--color-bg-panel) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--color-bg-panel) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--color-bg-panel) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--color-bg-panel) 75%);
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-size: 16px 16px;
+}
+.rr-resource-preview-stage img,
+.rr-resource-preview-stage video {
+    display: block;
+    max-width: 100%;
+    max-height: 390px;
+    object-fit: contain;
+}
+.rr-resource-preview-stage audio {
+    width: 100%;
+}
+.rr-resource-audio-preview {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.rr-resource-audio-loop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+.rr-resource-audio-loop label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text-strong);
+    cursor: pointer;
+}
+.rr-resource-audio-loop-points {
+    font-variant-numeric: tabular-nums;
+}
+.rr-resource-font-sample {
+    color: var(--color-text-strong);
+    font-size: 28px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.rr-resource-empty {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+.rr-resource-metadata {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 5px 10px;
+    margin: 12px 0 0;
+    color: var(--color-text);
+    font-size: 10px;
+}
+.rr-resource-metadata dt {
+    color: var(--color-text-muted);
+    font-weight: 650;
+}
+.rr-resource-metadata dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.rr-resource-destination-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg-panel);
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+.rr-resource-destination-row select {
+    min-width: 180px;
+    max-width: 380px;
+    padding: 5px 8px;
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-input);
+    color: var(--color-text);
+}
+.rr-resource-footer {
+    align-items: center;
+    justify-content: space-between;
+}
+.rr-resource-status {
+    min-width: 0;
+    color: var(--color-text-muted);
+    font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rr-resource-status.error {
+    color: var(--color-danger-bright);
+}
+.rr-resource-actions {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 6px;
+}
+
+@media (max-width: 900px) {
+    .rr-resource-modal {
+        height: calc(100vh - 12px);
+    }
+    .rr-resource-body {
+        grid-template-columns: 150px minmax(240px, 1fr);
+    }
+    .rr-resource-preview {
+        display: none;
+    }
+    .rr-resource-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .rr-resource-actions {
+        overflow-x: auto;
+    }
+}
+
+/* System sound pools */
+.rr-system-sound-modal {
+    width: min(680px, 96vw);
+    max-height: 88vh;
+}
+.rr-system-sound-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.rr-system-sound-card {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 9px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: linear-gradient(100deg, var(--color-bg-panel), var(--color-bg-surface));
+    transition: border-color var(--ease-fast), transform var(--ease-fast), background var(--ease-fast);
+}
+.rr-system-sound-card:hover {
+    border-color: var(--color-accent-border);
+    transform: translateY(-1px);
+}
+.rr-system-sound-card.is-primary {
+    border-left: 3px solid var(--color-accent);
+    background: linear-gradient(100deg, var(--color-accent-tint-15), var(--color-bg-surface) 70%);
+}
+.rr-system-sound-art {
+    width: 42px;
+    height: 42px;
+    border-radius: 5px;
+    object-fit: cover;
+    background: var(--color-bg-deep);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.rr-system-sound-summary {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 2px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+}
+.rr-system-sound-ordinal {
+    color: var(--color-text-muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.rr-system-sound-filename {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--color-text-strong);
+    font-size: 13px;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rr-system-sound-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.rr-system-sound-metadata > span {
+    padding: 1px 5px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg-deep);
+    color: var(--color-text-muted);
+    font-size: 9px;
+}
+.rr-system-sound-actions {
+    display: flex;
+    gap: 3px;
+}
+.rr-system-sound-icon {
+    width: 27px;
+    height: 27px;
+    display: grid;
+    place-items: center;
+    padding: 5px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+.rr-system-sound-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+.rr-system-sound-icon:hover {
+    border-color: var(--color-border);
+    background: var(--color-bg-hover);
+    color: var(--color-text-strong);
+}
+.rr-system-sound-icon.is-danger:hover {
+    border-color: var(--color-danger-bright);
+    color: var(--color-danger-bright);
+}
+.rr-system-sound-add {
+    width: 100%;
+    padding: 9px;
+    border: 1px dashed var(--color-accent-border);
+    border-radius: var(--radius-md);
+    background: var(--color-accent-tint-10);
+    color: var(--color-accent-bright);
+    font-weight: 600;
+    cursor: pointer;
+}
+.rr-system-sound-add:hover {
+    border-style: solid;
+    background: var(--color-accent-tint-25);
+}
+/* Auditions the whole slot: one sound at random, at a random pitch. */
+.rr-system-sound-audition {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-panel);
+}
+.rr-system-sound-audition-result {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rr-system-sound-play {
+    color: var(--color-accent-bright);
+}
+.rr-system-sound-icon:disabled {
+    opacity: .4;
+    cursor: default;
+}
+.rr-system-sound-icon:disabled:hover {
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-text-muted);
+}
+.rr-system-pitch-card {
+    display: grid;
+    grid-template-columns: minmax(130px, .7fr) 1fr 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-panel);
+}
+.rr-system-pitch-card.is-disabled .rr-system-pitch-field {
+    opacity: .45;
+}
+.rr-system-pitch-toggle {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--color-text-strong);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+.rr-system-pitch-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--color-text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    transition: opacity var(--ease-fast);
+}
+.rr-system-pitch-controls {
+    display: grid;
+    grid-template-columns: minmax(70px, 1fr) 80px;
+    gap: 7px;
+    align-items: center;
+}
+.rr-system-pitch-controls input[type="range"] {
+    min-width: 0;
+}
+.rr-system-pitch-controls > .rr-number-stepper-auto { width: 100% !important; }
+.rr-system-pitch-number {
+    width: 80px;
+    height: 28px;
+    padding: 3px 4px;
+    box-sizing: border-box;
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-accent-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-strong);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1;
+    text-align: center;
+    outline: none;
+    transition: border-color var(--ease-fast), box-shadow var(--ease-fast), background var(--ease-fast);
+}
+.rr-system-pitch-number:hover:not(:disabled) {
+    border-color: var(--color-accent-border-strong);
+}
+.rr-system-pitch-number:focus {
+    border-color: var(--color-accent-bright);
+    box-shadow: 0 0 0 2px var(--color-accent-tint-15);
+}
+.rr-system-pitch-number:invalid {
+    border-color: var(--color-danger-bright);
+}
+.rr-system-pitch-number:disabled {
+    background: var(--color-bg-deep);
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+}
+.rr-system-pitch-slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px var(--color-accent-tint-25);
+}
+.rr-system-pitch-slider:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px var(--color-accent-tint-25);
+}
+
+/* Database maximums are typed values; Chromium's native spinner cannot adopt
+ * palette colors, so keep keyboard stepping and remove only its OS chrome. */
+.rr-database-maximum-input {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+.rr-database-maximum-input::-webkit-inner-spin-button,
+.rr-database-maximum-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+@media (max-width: 620px) {
+    .rr-system-sound-card {
+        grid-template-columns: 42px minmax(0, 1fr);
+    }
+    .rr-system-sound-actions {
+        grid-column: 2;
+        justify-content: flex-end;
+    }
+    .rr-system-pitch-card {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 700px) {
+    .rr-modal {
+        max-height: calc(100vh - 16px);
+    }
+    .rr-modal-body {
+        padding: var(--space-3);
+    }
+    .rr-plugin-image-picker .rr-plugin-image-picker-body {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: minmax(220px, 1fr) minmax(180px, 0.8fr);
+        overflow-y: auto !important;
+    }
+    .rr-plugin-image-picker .rr-plugin-image-picker-body > :first-child {
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--color-border);
+    }
+}
+
+/* Typed plugin values remain usable in narrow child dialogs. */
+@media (max-width: 680px) {
+    .plugin-complex-parameter-editor {
+        width: calc(100vw - 16px) !important;
+        height: calc(100vh - 16px) !important;
+        max-height: none !important;
+    }
+    .rr-plugin-array-header,
+    .rr-plugin-struct-header {
+        display: none !important;
+    }
+    .rr-plugin-array-row {
+        grid-template-columns: 32px minmax(0, 1fr) !important;
+    }
+    .rr-plugin-array-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+        border-top: 1px solid var(--color-border-subtle);
+    }
+    .rr-plugin-struct-row {
+        grid-template-columns: minmax(0, 1fr) !important;
+        border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .rr-plugin-struct-name {
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .rr-plugin-choice-array-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    .rr-plugin-choice-array-row > :first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---------- Event command forms ------------------------------------------ */
+
+/* Command editors share the same modal chrome and database-style nested
+ * surfaces. The panel/body contrast and fixed field columns keep dense RPG
+ * Maker forms readable instead of turning each editor into a one-off layout. */
+.rr-event-command-modal {
+    display: none;
+    z-index: 10500;
+}
+.rr-event-command-dialog {
+    width: min(480px, calc(100vw - 24px));
+    max-height: min(92vh, 640px);
+    background: var(--color-bg-surface);
+    overflow: hidden;
+}
+.control-variables-container.rr-event-command-dialog {
+    width: min(600px, calc(100vw - 24px));
+}
+.rr-event-command-dialog.rr-switch-command-dialog {
+    width: min(450px, calc(100vw - 24px));
+}
+.rr-event-command-dialog .rr-modal-header {
+    padding: 8px 12px;
+}
+.rr-event-command-dialog .rr-modal-title {
+    font-size: var(--font-size-base);
+}
+.rr-event-command-dialog .rr-modal-body {
+    background: var(--color-bg-surface);
+    gap: 8px;
+    padding: 10px 12px;
+}
+.rr-event-command-dialog .rr-modal-footer {
+    padding: 8px 12px;
+}
+.rr-command-top-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.rr-command-card {
+    min-width: 0;
+    padding: 6px 8px 7px;
+    background: var(--color-bg-list-item);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+.rr-command-card-title {
+    padding: 0 1px 5px;
+    color: var(--color-text-strong);
+    font-size: var(--font-size-base);
+    font-weight: 700;
+}
+.rr-command-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+.rr-command-mode {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+}
+.rr-command-mode-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 4px 10px;
+    color: var(--color-text);
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+}
+.rr-command-mode-option:has(input:checked) {
+    color: var(--color-text-strong);
+    background: var(--color-accent-tint-15);
+    border-color: var(--color-accent-border-strong);
+}
+.rr-command-field {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+}
+.rr-command-field > .rr-form-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+}
+.rr-command-input-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+.rr-event-command-dialog input[type="number"],
+.rr-event-command-dialog input[type="text"],
+.rr-event-command-dialog textarea,
+.rr-event-command-dialog select {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 4px 7px;
+    color: var(--color-text);
+    background-color: var(--color-bg-base);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-md);
+    font: inherit;
+}
+.rr-event-command-dialog input::placeholder {
+    color: var(--color-text-placeholder, var(--color-text-muted));
+    opacity: 1;
+}
+.rr-event-command-dialog input[type="number"] {
+    appearance: textfield;
+    font-variant-numeric: tabular-nums;
+}
+.rr-event-command-dialog input[type="number"]::-webkit-inner-spin-button,
+.rr-event-command-dialog input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+.rr-event-command-dialog input:focus,
+.rr-event-command-dialog select:focus,
+.rr-event-command-dialog textarea:focus {
+    border-color: var(--color-accent-border-strong);
+    outline: 1px solid var(--color-accent-border);
+    outline-offset: 0;
+}
+.rr-event-command-dialog input:disabled,
+.rr-event-command-dialog select:disabled,
+.rr-event-command-dialog textarea:disabled {
+    color: var(--color-text-disabled);
+    background: var(--color-bg-base);
+    opacity: 1;
+}
+.rr-command-inline-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+}
+.rr-variable-operations {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+.rr-variable-operations .rr-command-inline-option {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.rr-variable-operations input[type="radio"] {
+    flex: 0 0 auto;
+}
+.rr-command-inline-option {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--color-text);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+}
+.rr-command-choice-list {
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+.rr-command-choice-row {
+    display: grid;
+    grid-template-columns: 16px 138px minmax(0, 1fr);
+    gap: 7px;
+    align-items: center;
+    min-height: 30px;
+    padding: 1px 0;
+    box-sizing: border-box;
+    background: transparent;
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+.rr-command-choice-row:last-child {
+    border-bottom: 0;
+}
+.rr-command-choice-row > label {
+    min-width: 0;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+}
+.rr-command-choice-row.is-active > label {
+    color: var(--color-text-strong);
+}
+.rr-command-choice-row:has(.rr-advanced-expression-controls) {
+    align-items: start;
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+.rr-command-choice-row:has(.rr-advanced-expression-controls) > input,
+.rr-command-choice-row:has(.rr-advanced-expression-controls) > label {
+    margin-top: 2px;
+}
+.rr-command-target-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.rr-command-target-row {
+    display: grid;
+    grid-template-columns: 16px 82px minmax(0, 1fr);
+    gap: 7px;
+    align-items: center;
+    min-height: 28px;
+}
+.rr-command-target-row > label {
+    color: var(--color-text);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+}
+.rr-variable-reference {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    height: 30px;
+    padding: 4px 8px;
+    color: var(--color-text);
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--font-size-lg);
+    text-align: left;
+}
+.rr-variable-reference:hover:not(:disabled) {
+    border-color: var(--color-accent-border-strong);
+}
+.rr-variable-reference:disabled {
+    color: var(--color-text-disabled);
+    opacity: 0.7;
+    cursor: default;
+}
+.rr-variable-reference-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rr-command-range-controls {
+    display: grid;
+    grid-template-columns: minmax(70px, 1fr) auto minmax(70px, 1fr);
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+}
+.rr-command-range-controls > input {
+    width: 100%;
+}
+.rr-event-command-dialog .rr-btn-browse {
+    padding: 4px 10px;
+}
+.rr-command-range-separator {
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+/* Conditional Branch: RPG Maker's numbered tabs of radio-chosen conditions,
+   plus a Reactor tab for the input conditions RPG Maker does not have. */
+.rr-conditional-branch-dialog {
+    width: min(520px, calc(100vw - 24px));
+}
+.rr-cb-body {
+    gap: 0;
+}
+.rr-cb-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0 6px;
+}
+.rr-cb-tab {
+    min-width: 36px;
+    padding: 5px 12px;
+    color: var(--color-text-muted);
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border);
+    border-bottom: 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+}
+.rr-cb-tab:hover {
+    color: var(--color-accent-bright);
+}
+.rr-cb-tab.has-condition {
+    color: var(--color-accent-bright);
+}
+.rr-cb-tab.is-active {
+    color: var(--color-text-strong);
+    background: var(--color-bg-list-item);
+    position: relative;
+    top: 1px;
+}
+.rr-cb-page {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 304px;
+    padding: 10px 10px 12px;
+    background: var(--color-bg-list-item);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+.rr-cb-row {
+    display: grid;
+    grid-template-columns: 16px 92px minmax(0, 1fr);
+    gap: 7px;
+    align-items: center;
+    min-height: 30px;
+}
+.rr-cb-row.is-sub {
+    grid-template-columns: 16px 80px minmax(0, 1fr);
+    margin-left: 23px;
+    min-height: 28px;
+}
+.rr-cb-row.is-check {
+    grid-template-columns: 0 16px minmax(0, 1fr);
+}
+.rr-cb-row > label {
+    overflow: hidden;
+    color: var(--color-text);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rr-cb-row.is-off > label,
+.rr-cb-row.is-off .rr-cb-word {
+    color: var(--color-text-muted);
+}
+.rr-cb-row > input[type="checkbox"] {
+    margin: 0;
+}
+.rr-cb-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.rr-cb-controls > select,
+.rr-cb-controls > input,
+.rr-cb-controls > textarea,
+.rr-cb-controls > .rr-number-stepper,
+.rr-cb-controls > .rr-variable-reference {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.rr-cb-controls > select.is-narrow,
+.rr-cb-controls > input.is-narrow {
+    flex: 0 0 auto;
+    width: 72px;
+}
+.rr-cb-controls > .rr-number-stepper > input {
+    width: 100%;
+}
+.rr-cb-controls > :disabled,
+.rr-cb-controls > .rr-number-stepper:has(> input:disabled) {
+    opacity: 0.6;
+}
+.rr-cb-word {
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+}
+.rr-cb-script {
+    height: 30px;
+    min-height: 30px;
+    resize: vertical;
+    font-family: var(--font-mono, monospace);
+    font-size: var(--font-size-sm);
+}
+.rr-cb-else {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: auto;
+    color: var(--color-text);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+}
+.rr-command-control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.rr-command-choice-row > .rr-command-control-group:not(.rr-advanced-expression-controls) {
+    width: min(328px, 100%);
+    justify-self: end;
+}
+.rr-command-control-group > input,
+.rr-command-control-group > select,
+.rr-command-control-group > textarea {
+    flex: 1 1 110px;
+}
+.rr-command-control-group:not(.rr-advanced-expression-controls) > input[type="number"] {
+    width: 110px;
+    flex: 0 0 110px;
+}
+.rr-command-script-input {
+    font-family: var(--font-ui);
+    font-size: var(--font-size-base);
+    letter-spacing: normal;
+}
+.rr-game-data-summary {
+    width: 100%;
+    height: 28px;
+    font-size: var(--font-size-base);
+}
+.rr-game-data-dialog.rr-event-command-dialog {
+    width: min(650px, calc(100vw - 24px));
+    max-height: min(92vh, 680px);
+}
+.rr-game-data-body {
+    min-height: 0;
+}
+.rr-game-data-list {
+    padding: 6px 8px;
+    background: var(--color-bg-list-item);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+.rr-game-data-row {
+    display: grid;
+    grid-template-columns: 16px 104px minmax(0, 1fr);
+    gap: 7px;
+    align-items: center;
+    min-height: 34px;
+    padding: 2px 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+.rr-game-data-row:last-child {
+    border-bottom: 0;
+}
+.rr-game-data-row > label {
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+}
+.rr-game-data-row.is-active > label {
+    color: var(--color-text-strong);
+}
+.rr-game-data-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(118px, 0.62fr);
+    gap: 7px;
+    align-items: center;
+    min-width: 0;
+}
+.rr-game-data-controls > select {
+    width: 100%;
+}
+.rr-game-data-hint {
+    color: var(--color-text-dim);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+}
+.rr-command-control-group > textarea {
+    resize: vertical;
+}
+.rr-advanced-expression-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: stretch;
+}
+.rr-expression-sources {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+}
+.rr-expression-source {
+    display: grid;
+    grid-template-columns: 52px 136px 90px 32px;
+    gap: 6px;
+    align-items: center;
+    justify-content: end;
+    min-width: 0;
+}
+.rr-expression-source > .rr-command-inline-label {
+    text-align: right;
+}
+.rr-expression-operator > select {
+    grid-column: 2 / -1;
+    width: 100%;
+}
+.rr-expression-source > select,
+.rr-expression-source > input {
+    width: 100%;
+}
+.rr-expression-source > .rr-btn-browse {
+    width: 32px;
+    padding-right: 0;
+    padding-left: 0;
+}
+.rr-command-inline-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+.rr-command-help {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
+}
+.rr-command-help-inline {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rr-advanced-expression-help {
+    padding-bottom: 2px;
+}
+@media (max-width: 640px) {
+    .rr-variable-operations {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 6px;
+    }
+    .rr-command-choice-row:has(.rr-advanced-expression-controls) {
+        grid-template-columns: 16px minmax(0, 1fr);
+    }
+    .rr-command-choice-row:has(.rr-advanced-expression-controls) > .rr-command-control-group {
+        grid-column: 2 / -1;
+    }
+    .rr-game-data-row {
+        grid-template-columns: 16px minmax(0, 1fr);
+        padding: 6px 0;
+    }
+    .rr-game-data-controls {
+        grid-column: 2 / -1;
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Switch/VariablePicker is commonly opened from a command modal, so it owns
+ * the next modal tier rather than competing with its parent at 10002. */
+.rr-nested-picker-modal {
+    display: none;
+    z-index: 10600;
+}
+/* The switch and variable window: a short list to pick from. Its backdrop is light, so the dialog or the
+ * panel it was opened from stays readable behind it; its head, field, rows and scrollbars are the ones the
+ * editor's other pickers and docked panels wear. */
+.switch-variable-picker-modal {
+    background: rgba(0, 0, 0, 0.5);
+}
+.rr-switch-variable-picker {
+    width: min(580px, calc(100vw - 32px));
+    height: min(580px, 84vh);
+    overflow: hidden;
+    background: var(--color-bg-surface);
+}
+.rr-switch-variable-picker .rr-modal-header {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+}
+.rr-switch-variable-picker .rr-modal-title {
+    font-size: var(--font-size-base);
+}
+.rr-switch-variable-picker .rr-modal-close:focus-visible,
+.rr-switch-variable-picker .rr-modal-footer button:focus-visible {
+    outline: 2px solid var(--color-accent-bright);
+    outline-offset: 2px;
+}
+.rr-switch-variable-picker .rr-modal-footer {
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.rr-switch-variable-picker button[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    color: var(--color-accent-bright);
+}
+[aria-label="事件查询"] button[aria-pressed="true"],
+[aria-label="开关与变量"] button[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    color: var(--color-accent-bright);
+    background: var(--color-accent-tint-15);
+}
+.rr-picker-find {
+    position: relative;
+    flex: 0 0 auto;
+    margin: 8px 10px;
+}
+.rr-switch-variable-picker .rr-picker-find-input {
+    width: 100%;
+    height: 28px;
+    box-sizing: border-box;
+    padding: 0 30px 0 10px;
+    color: var(--color-text-strong);
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-size: var(--font-size-base);
+    outline: 0;
+    transition: border-color var(--ease-base), box-shadow var(--ease-base);
+}
+.rr-switch-variable-picker .rr-picker-find-input:focus {
+    border-color: var(--color-accent-border-strong);
+    box-shadow: 0 0 0 1px var(--color-accent-tint-25);
+}
+.rr-switch-variable-picker .rr-picker-find-input::placeholder {
+    color: var(--color-text-placeholder, var(--color-text-muted));
+}
+.rr-picker-find-clear {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+}
+.rr-picker-find-clear:hover,
+.rr-picker-find-clear:focus-visible {
+    color: var(--color-accent-bright);
+    outline: none;
+}
+.rr-picker-find-clear[hidden] {
+    display: none;
+}
+.rr-picker-workspace {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+    background: var(--color-bg-surface);
+    border-top: 1px solid var(--color-border);
+}
+/* One range is the whole list: no rail. */
+.rr-picker-workspace.is-single-range {
+    grid-template-columns: minmax(0, 1fr);
+}
+.rr-picker-workspace.is-single-range > .rr-picker-tabs {
+    display: none;
+}
+/* Ranges of four digits a side ("1201-1250") need a wider rail to stand on one line each. */
+.rr-picker-workspace.is-wide {
+    grid-template-columns: 94px minmax(0, 1fr);
+}
+.rr-picker-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    padding: 4px;
+    overflow-y: auto;
+    background: var(--color-bg-list-item);
+    border-right: 1px solid var(--color-border);
+}
+.rr-picker-range-tab {
+    flex: 0 0 auto;
+    min-height: 24px;
+    padding: 3px 4px;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+}
+.rr-picker-range-tab:hover {
+    color: var(--color-text-strong);
+    background: color-mix(in srgb, var(--color-bg-hover) 45%, var(--color-bg-list-item));
+}
+.rr-picker-range-tab.is-active {
+    color: var(--color-text-strong);
+    background: var(--color-bg-selected);
+    border-color: var(--color-accent);
+}
+.rr-picker-range-tab:focus-visible {
+    outline: 2px solid var(--color-accent-bright);
+    outline-offset: -2px;
+}
+.rr-picker-list {
+    min-height: 0;
+    padding: 4px;
+    overflow-y: auto;
+    background: var(--color-bg-surface);
+}
+/* Every row is one height: the range in view is worked out from the scroll. */
+.rr-picker-item {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    height: 26px;
+    box-sizing: border-box;
+    padding: 0 8px;
+    color: var(--color-text);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--font-size-base);
+    text-align: start;
+}
+.rr-picker-item[hidden] {
+    display: none;
+}
+/* The row under the pointer is a quiet tone, well apart from the chosen row's in a light theme as in a dark one. */
+.rr-picker-item:hover {
+    color: var(--color-text-strong);
+    background: color-mix(in srgb, var(--color-bg-hover) 45%, var(--color-bg-surface));
+}
+.rr-picker-item.is-selected {
+    color: var(--color-text-strong);
+    background: var(--color-bg-selected);
+    border-color: var(--color-accent);
+}
+.rr-picker-item:focus-visible {
+    outline: 2px solid var(--color-accent-bright);
+    outline-offset: -2px;
+}
+.rr-picker-id {
+    color: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.62;
+}
+.rr-picker-item.is-selected > .rr-picker-id {
+    opacity: 0.85;
+}
+.rr-picker-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rr-picker-empty {
+    padding: 14px 10px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-base);
+    text-align: center;
+}
+.rr-picker-empty[hidden] {
+    display: none;
+}
+.rr-picker-footer-status {
+    margin-right: auto;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+@media (max-width: 680px) {
+    .rr-command-top-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .rr-command-choice-row {
+        grid-template-columns: 16px minmax(0, 1fr);
+    }
+    .rr-command-choice-row > .rr-command-control-group {
+        grid-column: 2;
+    }
+    .rr-expression-sources {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .rr-picker-workspace {
+        grid-template-columns: 64px minmax(0, 1fr);
+    }
+    .rr-picker-workspace.is-wide {
+        grid-template-columns: 86px minmax(0, 1fr);
+    }
+}
+@media (max-width: 480px) {
+    .rr-command-target-row {
+        grid-template-columns: 16px 68px minmax(0, 1fr);
+    }
+    .rr-command-range-controls {
+        grid-template-columns: minmax(50px, 1fr) auto minmax(50px, 1fr);
+        gap: 5px;
+    }
+    .rr-expression-source {
+        grid-template-columns: minmax(0, 1fr) minmax(64px, 0.7fr) auto;
+    }
+    .rr-expression-source > .rr-command-inline-label {
+        grid-column: 1 / -1;
+    }
+    .rr-expression-source > select,
+    .rr-expression-source > input {
+        width: 100% !important;
+    }
+}
+
+/* ---------- Gold dropdown (custom select replacement) -------------------- */
+
+.rr-gold-dropdown,
+.anim-gold-dropdown {
+    position: relative;
+    padding: 6px 24px 6px 10px;
+    background: var(--color-accent-tint-15);
+    border: 1px solid var(--color-accent-border);
+    color: var(--color-accent-bright);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    outline: none;
+    user-select: none;
+    text-align: left;
+    transition: border-color var(--ease-fast);
+}
+.rr-gold-dropdown:hover,
+.anim-gold-dropdown:hover {
+    border-color: var(--color-accent-border-strong);
+}
+.rr-gold-dropdown::after,
+.anim-gold-dropdown::after {
+    content: '▼';
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 9px;
+}
+
+.rr-gold-dropdown-popup {
+    position: fixed;
+    background: var(--color-bg-base);
+    border: 1px solid var(--color-accent-border-strong);
+    border-radius: var(--radius-md);
+    z-index: 100000;
+    box-shadow: var(--shadow-popup);
+    overflow: hidden;
+}
+.rr-gold-dropdown-option {
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    transition: background var(--ease-fast), color var(--ease-fast);
+}
+.rr-gold-dropdown-option:hover {
+    background: var(--color-accent-tint-10);
+    color: var(--color-accent-bright);
+}
+.rr-gold-dropdown-option.active {
+    background: var(--color-accent-tint-15);
+    color: var(--color-accent-bright);
+}
+
+/* ---------- Hue slider (color picker) ------------------------------------
+ * Selectors are scoped via `input[type="range"]` to give them the same
+ * specificity as the global range rules above, so the rainbow track wins
+ * source-order rather than being overridden. */
+
+input[type="range"].hue-slider,
+input[type="range"].rr-hue-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 14px;
+    background: transparent;
+    border-radius: 7px;
+    outline: none;
+    cursor: pointer;
+    border: none;
+}
+input[type="range"].hue-slider::-webkit-slider-runnable-track,
+input[type="range"].rr-hue-slider::-webkit-slider-runnable-track {
+    height: 14px;
+    background: linear-gradient(to right,
+        hsl(0,100%,50%),
+        hsl(60,100%,50%),
+        hsl(120,100%,50%),
+        hsl(180,100%,50%),
+        hsl(240,100%,50%),
+        hsl(300,100%,50%),
+        hsl(360,100%,50%));
+    border-radius: 7px;
+    border: 1px solid var(--color-border-input);
+}
+input[type="range"].hue-slider::-moz-range-track,
+input[type="range"].rr-hue-slider::-moz-range-track {
+    height: 14px;
+    background: linear-gradient(to right,
+        hsl(0,100%,50%),
+        hsl(60,100%,50%),
+        hsl(120,100%,50%),
+        hsl(180,100%,50%),
+        hsl(240,100%,50%),
+        hsl(300,100%,50%),
+        hsl(360,100%,50%));
+    border-radius: 7px;
+    border: 1px solid var(--color-border-input);
+}
+input[type="range"].hue-slider::-webkit-slider-thumb,
+input[type="range"].rr-hue-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 8px;
+    height: 18px;
+    background: var(--color-text-strong);
+    border: 1px solid var(--color-bg-deep);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    margin-top: -3px;
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+    transform: none;
+}
+input[type="range"].hue-slider::-moz-range-thumb,
+input[type="range"].rr-hue-slider::-moz-range-thumb {
+    width: 8px;
+    height: 18px;
+    background: var(--color-text-strong);
+    border: 1px solid var(--color-bg-deep);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transform: none;
+}
+
+/* ─── Themed color-picker swatches ─────────────────────────────────────────
+   Native <input type="color"> looks generic across platforms. Style the
+   visible swatch + its border via ::-webkit-color-swatch pseudo-elements so
+   it matches the app accent + has a hover state. Used by Animation Generator
+   param panel (.rr-ag-param[type="color"]) and any future themed color
+   pickers (apply the .rr-color-swatch class). */
+.rr-ag-param[type="color"],
+input.rr-color-swatch[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 64px;
+    height: 28px;
+    padding: 2px;
+    border: 1.5px solid var(--color-border-input);
+    border-radius: var(--radius-md, 4px);
+    background: var(--color-bg-input-alt);
+    cursor: pointer;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    box-shadow: inset 0 0 0 1px var(--color-accent-shadow, rgba(0,0,0,0.4));
+}
+.rr-ag-param[type="color"]:hover,
+input.rr-color-swatch[type="color"]:hover {
+    border-color: var(--color-accent-bright);
+    box-shadow: 0 0 0 2px var(--color-accent-tint-15, rgba(255, 215, 0, 0.15)),
+                inset 0 0 0 1px var(--color-accent-shadow, rgba(0,0,0,0.4));
+}
+.rr-ag-param[type="color"]:focus,
+input.rr-color-swatch[type="color"]:focus {
+    outline: none;
+    border-color: var(--color-accent-bright);
+    box-shadow: 0 0 0 2px var(--color-accent-tint-25, rgba(255, 215, 0, 0.25));
+}
+.rr-ag-param[type="color"]::-webkit-color-swatch-wrapper,
+input.rr-color-swatch[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+.rr-ag-param[type="color"]::-webkit-color-swatch,
+input.rr-color-swatch[type="color"]::-webkit-color-swatch {
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-sm, 2px);
+}
+
+/* ─── Custom themed color swatch + picker popup ───────────────────────────── */
+.rr-color-swatch-btn {
+    width: 90px;
+    height: 26px;
+    padding: 0;
+    border: 1.5px solid var(--color-border-input);
+    border-radius: var(--radius-md, 4px);
+    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+    transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
+}
+.rr-color-swatch-btn:hover {
+    border-color: var(--color-accent-bright);
+    box-shadow: 0 0 0 2px var(--color-accent-tint-15, rgba(255, 215, 0, 0.15)),
+                inset 0 0 0 1px rgba(0,0,0,0.25);
+}
+.rr-color-swatch-btn:active {
+    transform: translateY(1px);
+}
+/* No colour chosen (a tint of None): one of the theme's own fields, not a block of white. */
+.rr-color-swatch-btn.is-unset {
+    background: var(--color-bg-input, rgba(0, 0, 0, 0.35));
+    box-shadow: none;
+    --rr-swatch-ink: var(--color-text-muted, #9aa0aa);
+}
+.rr-color-swatch-hex {
+    font-family: var(--font-mono, monospace);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    /* Black or white, whichever reads on the swatch (RRColorPopup.ink). */
+    color: var(--rr-swatch-ink, #fff);
+    pointer-events: none;
+}
+
+.rr-color-popup {
+    position: fixed;
+    z-index: 10500;
+    background: var(--color-bg-panel);
+    border: 1px solid var(--color-accent-border, var(--color-border));
+    border-radius: var(--radius-md, 4px);
+    padding: 10px;
+    box-shadow: var(--shadow-modal, 0 8px 24px rgba(0,0,0,0.45));
+    width: 232px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--color-text);
+}
+.rr-color-popup-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.rr-color-popup-preview {
+    width: 36px;
+    height: 24px;
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-sm, 2px);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+    flex-shrink: 0;
+}
+.rr-color-popup-hex {
+    flex: 1;
+    padding: 4px 8px;
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    background: var(--color-bg-input-alt);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-sm, 3px);
+    text-transform: uppercase;
+}
+.rr-color-popup-hex:focus {
+    outline: none;
+    border-color: var(--color-accent-bright);
+}
+/* 2D saturation/value picker: drag to pick S+V at the current hue.
+   Background is set inline (rebuilt when hue changes). */
+.rr-color-popup-sv {
+    width: 100%;
+    height: 130px;
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-sm, 3px);
+    position: relative;
+    cursor: crosshair;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+    user-select: none;
+}
+.rr-color-popup-sv-cursor {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.7);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    left: 0;
+    top: 0;
+}
+
+/* 1D hue strip: drag to pick hue (0-360°). */
+.rr-color-popup-hue {
+    width: 100%;
+    height: 18px;
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-sm, 3px);
+    position: relative;
+    cursor: crosshair;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+    user-select: none;
+    background: linear-gradient(to right,
+        hsl(0,   100%, 50%),
+        hsl(60,  100%, 50%),
+        hsl(120, 100%, 50%),
+        hsl(180, 100%, 50%),
+        hsl(240, 100%, 50%),
+        hsl(300, 100%, 50%),
+        hsl(360, 100%, 50%));
+}
+.rr-color-popup-hue-cursor {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 4px;
+    background: rgba(255,255,255,0.0);
+    border: 2px solid #fff;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.7);
+    pointer-events: none;
+    transform: translateX(-50%);
+    left: 0;
+}
+
+.rr-download-progress {
+    margin: 7px 0;
+    padding: 7px 8px;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+}
+.rr-download-progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 5px;
+    font-size: 11px;
+}
+.rr-download-progress-label {
+    color: var(--color-text-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rr-download-progress-detail {
+    color: var(--color-text-muted);
+    flex: 0 0 auto;
+}
+.rr-download-progress-track {
+    height: 8px;
+    overflow: hidden;
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border-input);
+    border-radius: 999px;
+}
+.rr-download-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-accent-deep), var(--color-accent-hover));
+    border-radius: inherit;
+    transition: width 120ms linear;
+}
+.rr-download-progress-fill.is-indeterminate {
+    animation: rr-download-indeterminate 1.1s ease-in-out infinite;
+}
+.rr-download-progress-fill.is-failed {
+    background: var(--color-danger-bright);
+    animation: none;
+}
+@keyframes rr-download-indeterminate {
+    from { transform: translateX(-115%); }
+    to { transform: translateX(265%); }
+}
+
+/* Database rows use these for every database type, including types without an
+ * icon. Both labels may shrink without displacing the fixed entry id. */
+.database-list-name,
+.database-list-alt {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.database-list-name {
+    flex: 1 1 auto;
+    color: var(--color-text);
+}
+.database-list-alt {
+    flex: 0 1 40%;
+    margin-left: 6px;
+    color: var(--color-text-muted);
+    font-size: 11px;
+}
+.database-list-id {
+    flex: 0 0 auto;
+    margin-left: 8px;
+}
+
+/* ---------------------------------------------------------------------------
+   Hover help (utils/HoverHelp.js)
+
+   A themed explanation shown after resting on anything carrying data-rr-help.
+   Drawn in the page rather than as an OS tooltip, so it takes the theme and can
+   be screenshotted. Above the select shim's popup (z-index 100000), because a
+   trait row can be explained while its dropdown is open.
+   --------------------------------------------------------------------------- */
+.rr-hover-help {
+    position: fixed;
+    z-index: 100001;
+    max-width: 340px;
+    padding: 7px 10px;
+    background: var(--color-bg-panel);
+    border: 1px solid var(--color-accent-border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-popup);
+    color: var(--color-text-strong);
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
+    pointer-events: none;
+}
+.rr-hover-help-note {
+    margin-top: 4px;
+    color: var(--color-text-muted);
+}
+
+/* Semantic cost badges pair foreground and background independently of theme. */
+.rr-model-cost-badge { margin-left:auto;padding:2px 8px;border-radius:9px;font-size:10px;font-weight:700; }
+.rr-model-cost-badge[data-cost="light"] { background:#7bdd99;color:#132018; }
+.rr-model-cost-badge[data-cost="warning"] { background:#ffcf54;color:#302100; }
+.rr-model-cost-badge[data-cost="heavy"] { background:#ff9a9a;color:#3b0b12; }

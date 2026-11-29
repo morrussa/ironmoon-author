@@ -1,0 +1,3 @@
+local null, array = ...
+return {gameTitle="Reference example", tileSize=32, startMapId=1, startX=2, startY=2,
+    partyMembers=array {1}, switches=array {"", "Lantern lit"}, variables=array {"", "Visits"}}

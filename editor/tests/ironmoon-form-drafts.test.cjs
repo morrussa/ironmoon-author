@@ -1,0 +1,43 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),os=require('os');
+const Drafts=require('../src/ironmoon/FormDrafts.js'),Safety=require('../src/ironmoon/ProjectSafety.js');
+test('form recovery preserves unapplied data, cancels navigation and rejects a changed source',async t=>{
+    const root=fs.mkdtempSync(path.join(os.tmpdir(),'reactor-form-'));
+    fs.mkdirSync(path.join(root,'data'));fs.writeFileSync(path.join(root,'data/System.json'),'{"variables":["","count"]}');
+    const previous={s:global.IronmoonProjectSafety,d:global.RRDialog};
+    global.IronmoonProjectSafety=Safety;
+    let decision='cancel',restore=true,alerts=0;
+    global.RRDialog={confirm:async()=>restore,alert:async()=>{alerts++;}};
+    t.after(()=>{Drafts.live.clear();global.IronmoonProjectSafety=previous.s;global.RRDialog=previous.d;fs.rmSync(root,{recursive:true,force:true});});
+    const controller={currentProject:{path:root},uiManager:{promptUnsavedChanges:async()=>decision}};
+    const initial={name:'原文'},form=await Drafts.open(controller,'scenario:new','经历',initial);
+    form.value.name='未应用的原句';form.persist();
+    assert.equal(await form.close(),false);assert.equal(Drafts.dirty(controller),true);
+    Drafts.live.clear();
+    const recovered=await Drafts.open(controller,'scenario:new','经历',initial);
+    assert.equal(recovered.value.name,'未应用的原句');
+    decision='save';recovered.save=async()=>{throw new Error('save rejected');};
+    assert.equal(await recovered.close(),false);assert.ok(Drafts.live.has(recovered));
+    decision='discard';assert.equal(await recovered.close(),true);assert.equal(Drafts.read(Drafts.file(controller))['scenario:new'],undefined);
+    const changed=await Drafts.open(controller,'variables','变量',initial);changed.value.name='旧草稿';changed.persist();Drafts.live.clear();
+    fs.writeFileSync(path.join(root,'data/System.json'),'{"variables":["","external"]}');
+    const fresh=await Drafts.open(controller,'variables','变量',initial);
+    assert.equal(fresh.value.name,'原文');assert.ok(alerts>=2);
+    assert.ok(fs.readdirSync(path.join(root,'.ironmoon')).some(name=>name.includes('form-draft-history')));
+});
+
+test('explicit cancel never prompts or saves, and applying then cancelling keeps the applied baseline',async t=>{
+    const root=fs.mkdtempSync(path.join(os.tmpdir(),'reactor-cancel-'));
+    fs.mkdirSync(path.join(root,'data'));fs.writeFileSync(path.join(root,'data/System.json'),'{}');
+    const previous=global.IronmoonProjectSafety;global.IronmoonProjectSafety=Safety;
+    t.after(()=>{Drafts.live.clear();global.IronmoonProjectSafety=previous;fs.rmSync(root,{recursive:true,force:true});});
+    const controller={currentProject:{path:root},uiManager:{promptUnsavedChanges(){throw Error('explicit Cancel must not prompt');}}};
+    const form=await Drafts.open(controller,'scenario:new','起始状态',{name:'原值'});
+    form.value.name='已应用';form.committed();form.rekey('scenario:saved');
+    form.value.name='取消这次修改';form.persist();
+    assert.ok(Drafts.read(Drafts.file(controller))['scenario:saved']);
+    assert.equal(form.discard(),true);assert.equal(form.discard(),true);
+    assert.equal(Drafts.live.size,0);
+    assert.deepEqual(Drafts.read(Drafts.file(controller)),{});
+    assert.equal(JSON.parse(form.baseline).name,'已应用');
+    assert.ok(fs.readdirSync(path.join(root,'.ironmoon')).some(name=>name.includes('form-draft-history')));
+});
