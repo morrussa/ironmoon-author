@@ -101,38 +101,21 @@ class EventPageEditor {
         const triggerSection = this.createTriggerSection(page, pageIndex);
         priorityTriggerColumn.appendChild(prioritySection);
         priorityTriggerColumn.appendChild(triggerSection);
+        if (typeof IronmoonEventBlocks !== 'undefined') {
+            const note = document.createElement('small');
+            note.className = 'event-trigger-note';
+            const updateNote = () => {
+                note.hidden = page.trigger !== 3 && page.trigger !== 4;
+                note.textContent = page.trigger === 3 ? '结束后会再次启动。用开关或切页停止。'
+                    : page.trigger === 4 ? '与其他事件并行，结束后会再次启动。' : '';
+            };
+            updateNote();
+            triggerSection.addEventListener('change', updateNote);
+            triggerSection.appendChild(note);
+        }
         row.appendChild(priorityTriggerColumn);
 
         container.appendChild(row);
-    }
-
-    renderBlockConfiguration(container,page,pageIndex) {
-        const document=container.ownerDocument||globalThis.document;
-        container.replaceChildren();container.classList.add('event-block-page-settings');
-        const entry=document.createElement('div');entry.className='event-page-entry';
-        const condition=document.createElement('details');condition.className='event-entry-conditions';
-        const summary=document.createElement('summary');
-        const update=()=>summary.textContent='本页生效条件：'+IronmoonStoryConditions.describe(IronmoonStoryConditions.pageExpression(page.conditions),this.databaseManager);
-        update();condition.append(summary);
-        IronmoonStoryConditions.page(condition,page,this.databaseManager,(draft,changed)=>this.createConditionsSection(draft,pageIndex,()=>{
-            changed();update();
-        }));
-        condition.addEventListener('toggle',update);
-        const trigger=this.createTriggerSection(page,pageIndex);
-        const note=document.createElement('p');note.className='event-entry-note';
-        const describeTrigger=()=>{
-            note.textContent='满足条件的最高编号页生效。'+(page.trigger===3?'自动执行会在结束后重新启动；用开关或切页停止。'
-                :page.trigger===4?'并行流程运行期间可与其他事件并行；结束后会再次启动。'
-                :'触发后执行一次，遇到对白、选择或等待时，从当前位置继续。');
-        };
-        trigger.addEventListener('change',describeTrigger);describeTrigger();
-        entry.append(condition,trigger);container.append(entry,note);
-        const appearance=document.createElement('details');appearance.className='event-block-appearance';
-        const label=document.createElement('summary');label.textContent='外观、移动与碰撞';
-        const content=document.createElement('div');content.className='event-block-appearance-body';
-        content.append(this.createImageSection(page,pageIndex),this.createMovementSection(page,pageIndex),
-            this.createOptionsSection(page,pageIndex),this.createPrioritySection(page,pageIndex));
-        appearance.append(label,content);container.append(appearance);
     }
 
     /**

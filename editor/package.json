@@ -1,5 +1,5 @@
 {
-  "name": "ironmoon-author",
+  "name": "rpg-rebuilder",
   "version": "0.1.0",
   "private": true,
   "description": "2D map, story and presentation authoring for Defold",
@@ -8,13 +8,15 @@
     "start": "nw .",
     "dev": "nw .",
     "test": "node --test tests/ironmoon-*.test.cjs",
-    "test:all": "npm test && npm run test:storage && npm run test:runtime && node --test ../tests/publication-guard.test.cjs",
+    "test:all": "npm test && npm run icons:check && npm run test:storage && npm run test:runtime && node --test ../tests/publication-guard.test.cjs",
+    "icons": "node artwork/render-icons.cjs",
+    "icons:check": "node artwork/render-icons.cjs --check",
     "test:storage": "cd .. && luajit tests/lua_storage_test.lua",
     "test:runtime": "node ../tools/test-reference-runtime.cjs",
     "example": "node ../tools/test-reference-runtime.cjs --example"
   },
   "window": {
-    "title": "Ironmoon Author · Map & Story Editor",
+    "title": "RPG Rebuilder · Map & Story Editor",
     "width": 1280,
     "height": 720,
     "min_width": 1024,
@@ -26,8 +28,8 @@
     "toolbar": false,
     "show": true
   },
-  "name_for_display": "Ironmoon Author",
-  "chromium-args": "--enable-logging --enable-transparent-visuals --disable-direct-composition --force-device-scale-factor=1 --window-size=1280,720 --class=rpg-reactor --force-high-performance-gpu --ignore-gpu-blocklist",
+  "name_for_display": "RPG Rebuilder",
+  "chromium-args": "--enable-logging --enable-transparent-visuals --disable-direct-composition --force-device-scale-factor=1 --window-size=1280,720 --class=rpg-rebuilder --force-high-performance-gpu --ignore-gpu-blocklist",
   "webkit": {
     "plugin": true
   },
@@ -61,6 +63,7 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "esbuild": "0.28.2",
     "nw-builder": "^4.17.13",
     "png-to-ico": "^3.0.1"

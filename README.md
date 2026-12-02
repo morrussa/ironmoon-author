@@ -1,4 +1,4 @@
-# Ironmoon Author
+# RPG Rebuilder
 
 A focused 2D map, event and story presentation editor, independently maintained
 from [RPG Reactor v0.99.6](https://github.com/Psychronic-Games/RPGReactor).
@@ -11,7 +11,9 @@ rules, or a ready-to-play Defold game.
 ## What it does
 
 - Paint 2D maps and edit event pages and common events.
-- Read dialogue, conditions, choices and waits as event blocks.
+- Edit map-event page properties beside a compact, indented command list.
+- Create empty event groups, drag or paste commands into them, and follow common-event calls back to their callers.
+- Copy a selected passage with its nested common-event definitions as text.
 - Save Lua author data with stable identities, undo, recovery and external-edit checks.
 - Reference content supplied by a connected game instead of duplicating its rules.
 - Validate and execute native event instructions through a Lua host contract.
@@ -42,6 +44,9 @@ Run the independent event example, including a choice and cursor save/restore:
 npm run example --prefix editor
 npm run test:all --prefix editor
 ```
+
+The toolbar uses original SVG artwork rendered into PNGs. Edit `editor/artwork/toolbar.svg`
+and run `npm run icons --prefix editor` to rebuild them. The application currently uses a plain white square.
 
 The test report explicitly identifies optional full-game integration checks;
 these are not part of the bundled reference runtime. For an existing compatible

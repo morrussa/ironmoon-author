@@ -19,7 +19,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(rrPacks.respond(relativePath, event.request)
         .then(response => response || fetch(event.request))
         .catch(error => {
-            console.warn('RPG Reactor pack read failed:', relativePath, error);
+            console.warn('RPG Rebuilder pack read failed:', relativePath, error);
             return fetch(event.request);
         }));
 });

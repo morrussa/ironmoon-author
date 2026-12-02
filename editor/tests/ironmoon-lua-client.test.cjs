@@ -44,3 +44,19 @@ test('failed process startup reports an error and a new client can recover', asy
     assert.match((await Files.requestAsync({method:'encode',value:{recovered:true}})).text,/true/);
     Client.close();
 });
+
+test('a parse error is preserved for unchanged bytes and identifies a concurrent change otherwise', async t => {
+    const file = path.resolve(__dirname,'probe.lua');
+    const before = Buffer.from('invalid'), after = Buffer.from('return {}');
+    let bytes = before, change = false;
+    const view = {existsSync: p => p === file, readFileSync: () => bytes};
+    const parseError = new Error('invalid Lua syntax');
+    t.mock.method(Files,'requestAsync',async () => {
+        if (change) bytes = after;
+        throw parseError;
+    });
+    await assert.rejects(Files.preload([file],view),error=>error === parseError);
+    change = true;
+    await assert.rejects(Files.preload([file],view),/changed while loading/);
+    assert.equal(Files.cache.has(file),false);
+});

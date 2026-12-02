@@ -54,7 +54,7 @@ test('quick doors and treasure play sounds with a supported event command before
         assert.equal(list[0].parameters[0].name, 'Door');
         assert.equal(list[1].code, 205);
         assert.ok(list[1].parameters[1].list.every(command => Authoring.capabilities().route_commands.includes(command.code)));
-        assert.equal(manager.buildQuickEvent(kind, 1, 1, {}).pages[0].list[0].code, 205);
+        assert.equal(manager.buildQuickEvent(kind, 1, 1, {rewardKind:'gold'}).pages[0].list[0].code, 205);
     }
 });
 test('standard pictures keep native commands; legacy extensions cannot generate scripts or silently vanish', () => {

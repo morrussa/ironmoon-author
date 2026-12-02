@@ -799,4 +799,32 @@ test("all reachable mixed-control cursors survive save after every tick", functi
     end
 end)
 
+test("changed source revisions and replaced row arrays invalidate running programs", function()
+    local rows = {row(230, 0, {1}), row(121, 0, {"tail"}), row(0)}
+    local vm, api, state = fixture(rows)
+    equal(VM.run(vm, api), "yield")
+    VM.resume(vm)
+    state.revision = "qa-v2"
+    rejects(function() VM.run(vm, api) end, "stale source fingerprint")
+    equal(state.executions, 1)
+    state.revision = "qa-v1"
+    api.resolve = function()
+        return {row(230, 0, {1}), row(121, 0, {"replacement"}), row(0)}, state.revision
+    end
+    rejects(function() VM.run(vm, api) end, "stale source fingerprint")
+    equal(state.executions, 1)
+end)
+
+test("cached programs do not retain departed source arrays", function()
+    local watched = setmetatable({}, {__mode="v"})
+    do
+        local rows = {row(230, 0, {1}), row(0)}
+        local vm, api = fixture(rows)
+        watched[1] = rows
+        equal(VM.run(vm, api), "yield")
+    end
+    collectgarbage("collect"); collectgarbage("collect")
+    assert(watched[1] == nil, "Program cache retained a departed source")
+end)
+
 print(string.format("rebuilder_event_vm_test: %d tests passed (%s)", passed, _VERSION))

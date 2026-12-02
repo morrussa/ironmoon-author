@@ -72,7 +72,7 @@ class EditorInstanceBroker {
             return child;
         } catch (error) {
             if (lease) this.releaseLease(lease);
-            this.logger.error('Could not open another RPG Reactor instance:', error);
+            this.logger.error('Could not open another RPG Rebuilder instance:', error);
             return null;
         }
     }

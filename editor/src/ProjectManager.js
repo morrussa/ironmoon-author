@@ -1,4 +1,4 @@
-// RPG Reactor - Project Manager
+// RPG Rebuilder - Project Manager
 // Handles project creation, loading, and saving
 
 class ProjectManager {
@@ -88,7 +88,7 @@ class ProjectManager {
             const packageData = RRJson.parse(this.fs.readFileSync(packagePath));
             return packageData.version || '0.0.0';
         } catch (error) {
-            console.warn('Could not read RPG Reactor version from package.json:', error);
+            console.warn('Could not read RPG Rebuilder version from package.json:', error);
             return '0.0.0';
         }
     }
@@ -254,7 +254,7 @@ class ProjectManager {
         const projectData = {
             name: projectName,
             version: engineVersion,
-            engine: 'RPG Reactor',
+            engine: 'RPG Rebuilder',
             engineVersion: engineVersion,
             created: now,
             modified: now
@@ -413,12 +413,12 @@ class ProjectManager {
             if (!this.fs.existsSync(this._authorPath(this.path.join(projectPath,'ironmoon.project.json')))) {
                 throw new Error('请选择已连接游戏的地图工程：目录中需要包含连接配置 ironmoon.project.lua 或 ironmoon.project.json。');
             }
-            // Look for RPG Reactor project file
+            // Look for RPG Rebuilder project file
             const projectFilePath = this._authorPath(this.path.join(projectPath, 'project.rpgreactor'));
 
             let projectData;
             if (this.fs.existsSync(projectFilePath)) {
-                // Load RPG Reactor project
+                // Load RPG Rebuilder project
                 projectData = await this._readJsonWithRetry(projectFilePath);
                 if (!projectData || typeof projectData !== 'object' || Array.isArray(projectData)) {
                     const error = new Error(`${this.path.basename(projectFilePath)} must contain an object`);
@@ -437,7 +437,7 @@ class ProjectManager {
                     projectData = {
                         name: this.path.basename(projectPath),
                         version: engineVersion,
-                        engine: 'RPG Reactor',
+                        engine: 'RPG Rebuilder',
                         engineVersion: engineVersion,
                         imported: true,
                         importedFrom: this.isRpgMakerMvProject(projectPath) || !this.fs.existsSync(rmmzFile) ? 'RPG Maker MV' : 'RPG Maker MZ',

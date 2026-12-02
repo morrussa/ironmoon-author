@@ -57,9 +57,17 @@
             }
             const snapshots = new Map(pending.map(file=>[file,fs.readFileSync(file)]));
             if (!pending.length) return;
-            const reply = await this.requestAsync({method:'read_many',paths:pending.map(file=>pathDefault().resolve(file))});
-            for (const [file,bytes] of snapshots) {
-                if (!bytes.equals(fs.readFileSync(file))) throw new Error(`Author source changed while loading: ${file}`);
+            let reply;
+            try {
+                reply = await this.requestAsync({method:'read_many',paths:pending.map(file=>pathDefault().resolve(file))});
+            } finally {
+                // Lua may have seen an incomplete external write. Check the snapshot even on a parse error.
+                for (const [file,bytes] of snapshots) {
+                    let current;
+                    try { current = fs.readFileSync(file); }
+                    catch (error) { if (error.code !== 'ENOENT') throw error; }
+                    if (!current || !bytes.equals(current)) throw new Error(`Author source changed while loading: ${file}`);
+                }
             }
             for (const [file,bytes] of snapshots) this.cache.set(file,{
                 digest:require('crypto').createHash('sha256').update(bytes).digest('hex'),

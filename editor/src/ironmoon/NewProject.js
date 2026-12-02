@@ -28,7 +28,7 @@
         atomic(fs,path.join(target,'ironmoon.project.lua'),'return {}\n','utf8');
         write('ironmoon.project.json',{version:1,id,defoldRoot:path.relative(target,gameRoot).replaceAll('\\','/'),
             output:'maps/reactor_generated',qaNamespace:id+'_qa',authoringMode:'overworld'});
-        write('project.rpgreactor',{name,version:manager.getEngineVersion(),engine:'Ironmoon Reactor'});
+        write('project.rpgreactor',{name,version:manager.getEngineVersion(),engine:'RPG Rebuilder'});
         for (const [type,file] of [['actors','Actors'],['items','Items'],
             ['weapons','Weapons'],['armors','Armors'],['troops','Troops'],['tilesets','Tilesets'],
             ['commonEvents','CommonEvents']]) {

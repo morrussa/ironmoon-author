@@ -505,12 +505,12 @@ class EventCommandList {
      * Set up keyboard shortcuts (Ctrl+C, Ctrl+X, Ctrl+V)
      */
     setupKeyboardShortcuts() {
-        document.addEventListener('keydown', (e) => {
+        this._onListKey = (e) => {
             if (e.defaultPrevented) return;
             // Only handle if we have a current page (command list is active)
             if (!this.currentPage) return;
 
-            const eventEditorModal = document.getElementById('event-editor-modal');
+            const eventEditorModal = this._commandListRoot?.closest?.('#event-editor-modal') || document.getElementById('event-editor-modal');
             if (!eventEditorModal || eventEditorModal.style.display === 'none') return;
 
             const commandListRoot = this._commandListRoot;
@@ -521,6 +521,7 @@ class EventCommandList {
             // Don't intercept when user is typing in an input, textarea, or contenteditable
             const tag = e.target.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
+            if ((tag === 'BUTTON' || tag === 'SUMMARY') && (e.key === 'Enter' || e.key === ' ')) return;
 
             // Check for Ctrl/Cmd key
             const isCtrl = e.ctrlKey || e.metaKey;
@@ -563,7 +564,8 @@ class EventCommandList {
                 if (this.currentPage.list[selected]?.code === 0) this.newCommand(this.currentPage, this.currentPageIndex);
                 else this.editCommand(selected, this.currentPage, this.currentPageIndex);
             }
-        });
+        };
+        document.addEventListener('keydown', this._onListKey);
     }
 
     /**
@@ -749,7 +751,9 @@ class EventCommandList {
     }
 
     isBlockOpener(command) {
-        return !!(command && EventCommandList.BLOCK_STRUCTURES[command.code]);
+        return !!(command && (EventCommandList.BLOCK_STRUCTURES[command.code] ||
+            (typeof IronmoonEventGroups !== 'undefined' && IronmoonEventGroups.marker(command) === 'start') ||
+            command.code === 357 && command.parameters?.[1] === 'sequence_begin'));
     }
 
     /**
@@ -828,6 +832,7 @@ class EventCommandList {
         this.currentPageIndex = pageIndex;
         this._commandListRoot = container;
         container.tabIndex = 0;
+        container.onkeydown = this._onListKey;
         container.onclick = event => {
             if (!event.target.closest('input, textarea, select, button, [contenteditable]')) {
                 container.focus({ preventScroll: true });
@@ -862,6 +867,11 @@ class EventCommandList {
         if(typeof IronmoonEventBlocks!=='undefined'&&globalThis.IronmoonAuthoring){
             IronmoonEventBlocks.render(container,page,{
                 formatter:this,selected:index=>this._isIndexSelected(page,index),
+                toolbar:container.parentElement?.querySelector('.event-commands-banner'),
+                root:()=>this._commandListRoot,
+                selection:()=>this.selectedIndices,
+                copyCalls:()=>IronmoonEventCalls.copy(this,page,this.expandSelection(page),this.commonFormatter(),undefined,
+                    `地图 #${this.eventEditor._currentMap().id} / ${this.eventEditor.currentEvent.name} / 第 ${pageIndex+1} 页`),
                 select:(index,event)=>{
                     if(event.ctrlKey||event.metaKey)this.toggleSelection(index);
                     else if(event.shiftKey&&this.selectedIndices.length)this.selectRange(this.selectedIndices[0],index);
@@ -870,6 +880,9 @@ class EventCommandList {
                 },
                 edit:index=>this.editCommand(index,page,pageIndex),
                 insert:(index,indent,command)=>this.newCommand(page,pageIndex,{index,indent,command}),
+                paste:(index,indent)=>this.pasteCommands(page,pageIndex,{index,indent}),
+                openCall:(index,button)=>IronmoonEventCalls.show(button,this.commonFormatter(),page.list[index].parameters[0],
+                    `${this.eventEditor.currentEvent.name} · ${index+1}`),
                 addCondition:index=>IronmoonEventBlocks.addCondition(this,page,index,()=>this.refreshCommandList(page,pageIndex),container.ownerDocument),
                 refresh:()=>this.refreshCommandList(page,pageIndex),
                 folded:command=>this.isBlockCollapsed(command),
@@ -895,6 +908,9 @@ class EventCommandList {
             indentStep: 24,
             list: () => page.list,
             scroller: () => container.closest('.event-contents-area'),
+            revealGroup:command=>{
+                if(this.collapsedBlocks.delete(command))this.persistCollapsedBlocks(page);
+            },
             dragIndices: pressed => {
                 // A drag from an unselected row moves that row; from a
                 // selected one, the whole selection.
@@ -907,6 +923,7 @@ class EventCommandList {
             commit: moved => {
                 this.selectedIndices = Array.from({ length: moved.count }, (_value, i) => moved.start + i);
                 this.refreshCommandList(page, pageIndex);
+                this._commandListRoot?.focus({preventScroll:true});
             }
         });
     }
@@ -1647,7 +1664,7 @@ class EventCommandList {
                     description = `${tt('Switch')} ${this._fmtSwitch(switchId)} ${tt('is')} ${value}`;
                 } else if (condType === 100) {
                     description = typeof IronmoonStoryConditions!=='undefined'
-                        ? IronmoonStoryConditions.describe(params[1],this.databaseManager) : '组合条件';
+                        ? IronmoonStoryConditions.describe(params[1],this.eventEditor.databaseManager) : '组合条件';
                 } else if (condType === 1) { // Variable
                     const varId = params[1] ?? 1;
                     const compNames = ['==', '>=', '<=', '>', '<', '!='];
@@ -3592,7 +3609,7 @@ class EventCommandList {
         // Shift and Ctrl presses are selection gestures.
         if (!options || event.button !== 0 || event.shiftKey || event.ctrlKey || event.metaKey) return;
         const row = event.target.closest?.(options.rowSelector);
-        if (!row || !container.contains(row)) return;
+        if (!row || !container.contains(row) || row.dataset.dropGap !== undefined) return;
         if (event.target.closest('input, textarea, select, button, [contenteditable], .command-collapse-toggle, .plugin-args-toggle')) return;
         const pressed = Number(row.dataset[options.indexKey]);
         const pressedCommand = options.list()?.[pressed];
@@ -3610,8 +3627,21 @@ class EventCommandList {
             const list = options.list();
             const elements = rows();
             let gap = list.length;
+            let dropTarget = null;
+            state.group = null;
             for (const element of elements) {
                 const rect = element.getBoundingClientRect();
+                if (element.dataset.groupEnd !== undefined && state.y >= rect.top && state.y <= rect.bottom) {
+                    gap = Number(element.dataset.groupEnd);
+                    state.group = list[Number(element.dataset[options.indexKey])];
+                    dropTarget = element;
+                    break;
+                }
+                if (element.dataset.dropGap !== undefined && state.y >= rect.top && state.y <= rect.bottom) {
+                    gap = Number(element.dataset.dropGap);
+                    dropTarget = element;
+                    break;
+                }
                 if (state.y < rect.top + rect.height / 2) {
                     gap = Number(element.dataset[options.indexKey]);
                     break;
@@ -3619,7 +3649,7 @@ class EventCommandList {
             }
             state.gap = gap;
             state.plan = EventCommandList.planMove(list, state.indices, gap);
-            const target = state.plan && elements.find(element => Number(element.dataset[options.indexKey]) >= state.plan.before);
+            const target = state.plan && (dropTarget || elements.find(element => Number(element.dataset[options.indexKey]) >= state.plan.before));
             if (!target) {
                 state.plan = null;
                 state.line.style.display = 'none';
@@ -3627,8 +3657,9 @@ class EventCommandList {
             }
             const bounds = container.getBoundingClientRect();
             const clip = scroller().getBoundingClientRect();
-            const top = target.getBoundingClientRect().top - 2;
-            const left = bounds.left + options.indentBase + state.plan.indent * options.indentStep;
+            const targetRect = target.getBoundingClientRect();
+            const top = (state.group ? targetRect.bottom : targetRect.top) - 2;
+            const left = dropTarget ? dropTarget.getBoundingClientRect().left : bounds.left + options.indentBase + state.plan.indent * options.indentStep;
             const visible = top >= clip.top - 2 && top <= clip.bottom;
             state.line.style.display = visible ? 'block' : 'none';
             state.line.style.top = `${Math.round(top)}px`;
@@ -3683,7 +3714,10 @@ class EventCommandList {
             const moved = commit && state.plan
                 ? EventCommandList.moveCommands(options.list(), state.indices, state.gap)
                 : null;
-            if (moved) options.commit(moved);
+            if (moved) {
+                if (state.group) options.revealGroup?.(state.group);
+                options.commit(moved);
+            }
         };
         const onMove = moveEvent => {
             state.x = moveEvent.clientX;
@@ -4364,6 +4398,9 @@ class EventCommandList {
     editCommand(index, page, pageIndex) {
         let command = page.list[index];
         if (!command || command.code === 0) return;
+        if (typeof IronmoonEventGroups !== 'undefined' && IronmoonEventGroups.marker(command)) {
+            return IronmoonEventGroups.rename(this._commandListRoot,page,index,()=>this.refreshCommandList(page,pageIndex));
+        }
 
         if (command.code === 657) {
             const range = EventCommandList.contiguousBlockRange(page.list, index, 357, 657);
@@ -4820,6 +4857,12 @@ class EventCommandList {
      */
     expandSelection(page) {
         const expanded = new Set();
+        const groupMarkers = typeof IronmoonEventGroups !== 'undefined' &&
+            this.selectedIndices.some(i => IronmoonEventGroups.marker(page.list[i]));
+        const groups = new Map();
+        if (groupMarkers) IronmoonEventGroups.walk(IronmoonEventBlocks.nodes(page.list), node => {
+            if (node.kind === 'group') groups.set(node.start, node.end);
+        });
 
         const addStructure = headerIndex => {
             const range = EventCommandList.structureRange(page.list, headerIndex);
@@ -4835,6 +4878,11 @@ class EventCommandList {
         };
 
         this.selectedIndices.forEach(index => {
+            if (groups.has(index)) {
+                for (let i = index; i <= groups.get(index); i++) expanded.add(i);
+                return;
+            }
+            if (groupMarkers && IronmoonEventGroups.marker(page.list[index]) === 'end') return;
             // The End and a body's terminator are not commands: selected on
             // their own they copy, cut and delete nothing.
             if (page.list[index]?.code === 0) return;
@@ -5061,7 +5109,7 @@ class EventCommandList {
         return Promise.resolve(true);
     }
 
-    async pasteCommands(page, pageIndex) {
+    async pasteCommands(page, pageIndex, placement) {
         const targetPage = this.currentPage;
         const selected = [...this.selectedIndices];
         const listSnapshot = JSON.stringify(page.list);
@@ -5092,7 +5140,13 @@ class EventCommandList {
 
         EventCommandList.ensureTerminator(page.list);
         let insertIndex;
-        if (selected.length > 0) {
+        if (!placement && selected.length === 1 && typeof IronmoonEventGroups !== 'undefined') {
+            placement = IronmoonEventGroups.target(page.list, selected[0]);
+            if (placement && this.collapsedBlocks?.delete(page.list[selected[0]])) this.persistCollapsedBlocks(page);
+        }
+        if (placement) {
+            insertIndex = placement.index;
+        } else if (selected.length > 0) {
             // Insert BEFORE the selected command (RPG Maker behavior)
             // Find the start of the selected command group
             const minSelected = Math.min(...selected);
@@ -5113,7 +5167,7 @@ class EventCommandList {
         }
 
         insertIndex = EventCommandList.safeInsertionIndex(page.list, insertIndex);
-        this._rebaseInsertIndent(pasted, EventCommandList.insertionIndent(page.list, insertIndex));
+        this._rebaseInsertIndent(pasted, placement?.indent ?? EventCommandList.insertionIndent(page.list, insertIndex));
         pasted.forEach((cmd, i) => {
             page.list.splice(insertIndex + i, 0, cmd);
         });
@@ -5135,9 +5189,21 @@ class EventCommandList {
         this.refreshCommandList(page, pageIndex);
     }
 
+    commonFormatter() {
+        // A called event has no map-local target names of its own.
+        const formatter=Object.create(this);
+        formatter.eventEditor={databaseManager:this.eventEditor.databaseManager,projectController:{
+            currentProject:this.eventEditor.projectController?.currentProject,eventManager:{currentMap:{events:[]}},
+            ironmoonProfile:this.eventEditor.projectController?.ironmoonProfile
+        },currentEvent:null};
+        return formatter;
+    }
+
     selectedText(page) {
         return this.expandSelection(page).filter(i=>page.list[i]).map(i => {
             const cmd=page.list[i];
+            const marker=typeof IronmoonEventGroups!=='undefined' && IronmoonEventGroups.marker(cmd);
+            if(marker)return `${String(i+1).padStart(3,'0')}: ${'  '.repeat(cmd.indent||0)}${marker==='start'?`[组 ${cmd.parameters[0]}]`:'[/组]'}`;
             const info = this.getCommandInfo(cmd);
             const p=cmd.parameters||[];
             const description=[401,405,108,408].includes(cmd.code)?String(p[0]??''):
@@ -5268,7 +5334,10 @@ class EventCommandList {
      * Refresh the command list display
      */
     refreshCommandList(page, pageIndex) {
-        const restoreFocus = this._commandListRoot?.contains(document.activeElement);
+        const root = this._commandListRoot;
+        const active = root?.ownerDocument?.activeElement;
+        const restoreFocus = !!root && (root.contains(active) || active === root.ownerDocument?.body ||
+            !!active?.closest?.('.event-commands-banner'));
         // Repair any orphaned 505 entries before rendering
         if (page) {
             this._repairOrphaned505s(page);

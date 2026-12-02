@@ -670,7 +670,7 @@
                 if (moduleName === 'fs') return this.fs;
                 if (moduleName === 'path') return this.path;
                 if (moduleName === 'url') return { pathToFileURL: filePath => ({ href: this.assetUrl(filePath) }) };
-                throw new Error(tt('Node module "{moduleName}" is unavailable in RPG Reactor Web.', { moduleName }));
+                throw new Error(tt('Node module "{moduleName}" is unavailable in RPG Rebuilder Web.', { moduleName }));
             };
             if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
             if ('serviceWorker' in navigator) {
@@ -737,7 +737,7 @@
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             return { path: suggestedName, project: false, downloaded: true };
         },
-        async saveFiles({ files, projectRoot = null, suggestedDirectoryName = 'RPG Reactor Export', confirmOverwrite = null, beforeWrite = null }) {
+        async saveFiles({ files, projectRoot = null, suggestedDirectoryName = 'RPG Rebuilder Export', confirmOverwrite = null, beforeWrite = null }) {
             if (projectRoot) {
                 const root = normalizePath(projectRoot);
                 const prepared = [];
@@ -977,7 +977,7 @@
             location.reload();
         },
         unsupported(feature) {
-            return RRDialog.alert(tt('{feature} is available in the desktop edition of RPG Reactor. Browser edits are saved in this browser.', {
+            return RRDialog.alert(tt('{feature} is available in the desktop edition of RPG Rebuilder. Browser edits are saved in this browser.', {
                 feature: tt(feature),
             }), { title: tt(feature) });
         },

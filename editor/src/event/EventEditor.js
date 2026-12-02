@@ -88,25 +88,11 @@ class EventEditor {
             min-height: 0;
         `;
 
-        // Create left column (event page configuration)
-        const leftColumn = this.createLeftColumn(event);
-        leftColumn.style.flex = '0 0 400px';
-        leftColumn.style.minWidth = '400px';
-        leftColumn.style.height = '100%';
-        contentArea.appendChild(leftColumn);
-
-        // Create right column (event commands/contents)
-        const rightColumn = this.createRightColumn(event);
-        rightColumn.style.flex = '1';
-        rightColumn.style.minWidth = '400px';
-        rightColumn.style.height = '100%';
-        contentArea.appendChild(rightColumn);
-        if(typeof IronmoonEventBlocks!=='undefined'){
+        if (typeof IronmoonEventBlocks !== 'undefined') {
             contentArea.classList.add('event-block-editor');
-            contentArea.style.flexDirection='column';
-            leftColumn.style.cssText='display:flex;flex-direction:column;flex:0 0 auto;min-width:0;max-height:46%;overflow:auto';
-            rightColumn.style.minWidth='0';
         }
+        contentArea.appendChild(this.createLeftColumn(event));
+        contentArea.appendChild(this.createRightColumn(event));
 
         container.appendChild(contentArea);
 
@@ -700,8 +686,7 @@ class EventEditor {
             this
         );
 
-        if(typeof IronmoonEventBlocks!=='undefined')pageEditor.renderBlockConfiguration(pageConfig,currentPage,this.currentPageIndex);
-        else pageEditor.renderPageConfiguration(pageConfig, currentPage, this.currentPageIndex);
+        pageEditor.renderPageConfiguration(pageConfig, currentPage, this.currentPageIndex);
         if(typeof IronmoonStoryMetadata!=='undefined') {
             const fields=document.createElement('div');fields.style.flexShrink='0';
             IronmoonStoryMetadata.pageField(fields,currentPage,this.currentPageIndex,()=>{

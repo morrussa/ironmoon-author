@@ -23,103 +23,237 @@
     "docs/PUBLISHING.md": "text",
     "docs/VALIDATION.md": "text",
     "docs/lua-author-storage.md": "text",
+    "editor/artwork/app-mark.svg": [
+      "f66fce654984a4ffa62eed14de961a594f06c1efe2bd69145d85ad8e6474b31e"
+    ],
+    "editor/artwork/render-icons.cjs": "text",
+    "editor/artwork/toolbar.svg": [
+      "de58164a3745e445aa8e7accd047cd90ab44ee4b1e7ec9f21d77777ae430ca99"
+    ],
     "editor/audio-player-panel.html": "text",
     "editor/css/styles.css": "text",
     "editor/css/theme.css": "text",
     "editor/database-panel.html": "text",
     "editor/event-editor-panel.html": "text",
+    "editor/images/icon-L1.png": [
+      "5af63bac8536f0d68e64df2f7a944fb9014cd0316b063e7e7138fcdb3cb9b4ca"
+    ],
     "editor/images/icon-L1.svg": [
-      "417f2dd52a18e4dd36271b392bf9b7f7b87978d4e75e0e26dfec755f401a26f0"
+      "417f2dd52a18e4dd36271b392bf9b7f7b87978d4e75e0e26dfec755f401a26f0",
+      "4231c87be2e92118a74b2b882dcb2b76a144aa9c1e7989fd77c28c9527d6fe08"
+    ],
+    "editor/images/icon-L2.png": [
+      "e1902d740e7aa2c32139dba7971160a3c296c73d34bc0d6fa72f3fddcb835d40"
     ],
     "editor/images/icon-L2.svg": [
-      "bb7aaffb73a0a8914bd695e35c4eb210f6861aaca6e8f075cc3955ec40f9e25c"
+      "bb7aaffb73a0a8914bd695e35c4eb210f6861aaca6e8f075cc3955ec40f9e25c",
+      "f83cb614b416e1b4c693babe196741906d12ff2d1c2e4d73033ae18459330c33"
+    ],
+    "editor/images/icon-L3.png": [
+      "7e78faad002d5154227889b05e58c3873d2a06d40653f3137a6a581976d7c45f"
     ],
     "editor/images/icon-L3.svg": [
-      "f3c3ad36b83005e6d4cbfa3ec720be208f71d38ec645ea7c42fde69358166ac6"
+      "f3c3ad36b83005e6d4cbfa3ec720be208f71d38ec645ea7c42fde69358166ac6",
+      "5129265154ce2cef69de54e0eb82c724602c29d40997ef138e649b56ee48cbd6"
+    ],
+    "editor/images/icon-L4.png": [
+      "4a108ffc2230c5d551920f81dbe15be119b414d7253724bac491d98aa14953b2"
     ],
     "editor/images/icon-L4.svg": [
-      "ce745dc1ef555ad31f2f792927e1e2191f1cce9af560a02cb40f186c9500a50b"
+      "ce745dc1ef555ad31f2f792927e1e2191f1cce9af560a02cb40f186c9500a50b",
+      "b45bdcb67847f424690d33088b7237c82919ba239abc1f4efdfc82bdc1a11ead"
+    ],
+    "editor/images/icon-LA.png": [
+      "6804fffe39c596e7998980900a6810d2b0c75d99f127d1dcb776a13b105c756e"
     ],
     "editor/images/icon-LA.svg": [
-      "d65d621d64fb2e50ee6a9c628eaf84ee0b877bcc8b1b9b5355e1511eeb44f7c5"
+      "d65d621d64fb2e50ee6a9c628eaf84ee0b877bcc8b1b9b5355e1511eeb44f7c5",
+      "ce637d89f699653ee62c66d82a078f991b7d7c7169f918e62f60d2770e1af39b"
+    ],
+    "editor/images/icon-area.png": [
+      "0f493e69340ff163931aca57c53af55e795971bc9a17af85c8a010586fb9f522"
     ],
     "editor/images/icon-area.svg": [
-      "7ce6253f3503a725a7d894ed3461c527994845af7c32bd2f823843bdc8162cea"
+      "7ce6253f3503a725a7d894ed3461c527994845af7c32bd2f823843bdc8162cea",
+      "354c6fad0f00969d1dd7dbb3eb81d99a6fc3abfd31bc5be9f80a8f5796ee9fde"
+    ],
+    "editor/images/icon-battle-setup.png": [
+      "02a8f5b3669a13d1d16ef592f22c4ae040c5761207597af1b546b4d5e9d5d0ad"
     ],
     "editor/images/icon-battle-setup.svg": [
-      "2812b34b5827bc33e009585971ead9bcd484ef43950aab83bb5519ccfa28e07e"
+      "2812b34b5827bc33e009585971ead9bcd484ef43950aab83bb5519ccfa28e07e",
+      "03dae71e01ef0f5d65f398495c8c7d82117e96c4429c024bd9f62f8e6d49ad6e"
+    ],
+    "editor/images/icon-build.png": [
+      "dcb3f151bc5fc6b122bedbbf9c57c1c072572873aa0be26ca56e8719f42e2ace"
     ],
     "editor/images/icon-build.svg": [
-      "98c894fa92e87def96ae8c22efed59e24d246fd53577f9304acf425f57b66a85"
+      "98c894fa92e87def96ae8c22efed59e24d246fd53577f9304acf425f57b66a85",
+      "f80e6e64859a4fd475748dd2e1dff224cd0ec12c0e871fffa3d5d1ed57567cd4"
+    ],
+    "editor/images/icon-circular-area.png": [
+      "fb0d7fd8b9c5c3bba59fd633e015f4316ccdfafa816e9ce71969baada3c9e0c6"
     ],
     "editor/images/icon-circular-area.svg": [
-      "6e9fdf7b98335103b4392624f4c85f5527e1cb6cf0c148241a28829b0ec4ae67"
+      "6e9fdf7b98335103b4392624f4c85f5527e1cb6cf0c148241a28829b0ec4ae67",
+      "6fb4348b76a67beb53b965372d679a16ebf466463d544ff2f5a2b2e31fbc127f"
+    ],
+    "editor/images/icon-database.png": [
+      "e8140ba6751cd5c947faeda21a569ba0a1b223653f4f8898b1027c9d2113bc30"
     ],
     "editor/images/icon-database.svg": [
-      "5d711689ca2a06af4ef358788c8363dd8917fe47e46cd887b0c4295f6acd573d"
+      "5d711689ca2a06af4ef358788c8363dd8917fe47e46cd887b0c4295f6acd573d",
+      "ef057598ed2f9b2f4752eb4a9c9b728dc053527cc9c032d0ba1df494f3b7e180"
+    ],
+    "editor/images/icon-erase.png": [
+      "ccacb3863bebbf4ae7e9953cf1a4bdfcb4a234a21f5be0937efd108aadb99641"
     ],
     "editor/images/icon-erase.svg": [
-      "96c69c14fb0595d8b50dae5f1d52d4fda792c37abc26b54311a196ebe76282db"
+      "96c69c14fb0595d8b50dae5f1d52d4fda792c37abc26b54311a196ebe76282db",
+      "6f05e43366639f588cd6ea88d94e2a54a0e3cec4cd8865d954c0ea003a55768c"
     ],
     "editor/images/icon-event.png": [
-      "3cf1001cba23f90ae79a3b0d7d5d79541033b089e873ae18c9c4c86d8ab988b2"
+      "3cf1001cba23f90ae79a3b0d7d5d79541033b089e873ae18c9c4c86d8ab988b2",
+      "def3ea240f2d838a9bf9308b3f32fd4dcc14ca172e69721a2effe625d21e4ee1"
+    ],
+    "editor/images/icon-event.svg": [
+      "ce2be52926b072a3b0955fe71e753b211cd67d1484d0c3b161dab9e5f7f06490"
+    ],
+    "editor/images/icon-fill.png": [
+      "5d7d334233c5127cf440725e42d198fef3a07cc8cdef88dc0478bc05c7b397e3"
     ],
     "editor/images/icon-fill.svg": [
-      "be0846f3450185f3b1a95d023fe7b4f41694d2d4e8c159542723a1f8a8b8a416"
+      "be0846f3450185f3b1a95d023fe7b4f41694d2d4e8c159542723a1f8a8b8a416",
+      "c3feaef93913c23a4ee654a20eecff885d7afd1f66e9fa87bc145d8e0ce78f59"
+    ],
+    "editor/images/icon-forge.png": [
+      "38720233f3452487ccdb5f69a06b6825d5cf40fe3ca54315d4002d5e0b291212"
     ],
     "editor/images/icon-forge.svg": [
-      "bf2fad198e92bb3875f1b5bdbc17d9319b462af3639fec4b227d70b0aa9f33cc"
+      "bf2fad198e92bb3875f1b5bdbc17d9319b462af3639fec4b227d70b0aa9f33cc",
+      "43f19abb3591cde30bad6f558a411848a8d233f4d335b17311750206c3be0652"
+    ],
+    "editor/images/icon-image-layers.png": [
+      "6b99e1ee13399fc1f1ce189b4cdf2c336ae0c534095ee1dbe7e479c34c657805"
     ],
     "editor/images/icon-image-layers.svg": [
-      "1d58ccfdadb244b65a3351257ecf2eaad7de5ffbb51113a1a0e2cc6cd57c5997"
+      "1d58ccfdadb244b65a3351257ecf2eaad7de5ffbb51113a1a0e2cc6cd57c5997",
+      "1caa80d4fb68ba2a4f2d6dc0fece0745e26e9a11e5b189a4ac0f4a2208764ad7"
+    ],
+    "editor/images/icon-language.png": [
+      "39fa6b655ac9b9b8da88489f57e4e43a5e98d89aa509dc4409df625de62b65ab"
+    ],
+    "editor/images/icon-language.svg": [
+      "3cc0d8f8e24236e0962ec7f2f9430249d9595532477c583004956669acac5735"
+    ],
+    "editor/images/icon-lighting.png": [
+      "f000e5a75c5b98d90b9fadb7abbc74433f901aba6cbe6db0430b45ffad520819"
     ],
     "editor/images/icon-lighting.svg": [
-      "7f13ac2e5ecb43e41428cbe852e2235aa0fa976f4cd4cc86a58cee602eaedc8e"
+      "7f13ac2e5ecb43e41428cbe852e2235aa0fa976f4cd4cc86a58cee602eaedc8e",
+      "e6f7a2a05a2da55fda9af43c4c3f3f6326fa154e2ed933b76980e288651df88d"
+    ],
+    "editor/images/icon-media-surfaces.png": [
+      "299d2bd4345f3826e42729e2a3900d7df0f4c4b23762cb7d4575c1f93d28e086"
     ],
     "editor/images/icon-media-surfaces.svg": [
-      "b1cecee38389caa344b0b350f5b8455507345269471b54f8b10094a55fedafd0"
+      "b1cecee38389caa344b0b350f5b8455507345269471b54f8b10094a55fedafd0",
+      "5b8921cf6fdeca54b4a1fc3c771d7e30148a38a43e491dab80dc6c872ad72462"
     ],
     "editor/images/icon-new-project.png": [
-      "210eb56ca0149100c997cbb647eab3b6d425f6a4ebd259afdfb4ae7b90d25456"
+      "210eb56ca0149100c997cbb647eab3b6d425f6a4ebd259afdfb4ae7b90d25456",
+      "6595eca933196751710d5fe06d608702b86898c49e2fdf1374f5f742a76050d1"
+    ],
+    "editor/images/icon-new-project.svg": [
+      "2f1a9061dfed585a0a65fdb70ab28be9c24cff17c4f4565b313a71a933d33ec9"
     ],
     "editor/images/icon-open-project.png": [
-      "66aa28761044f4b8a831364f76a76a8a03cc892fccd33b89bde0f5229db80c51"
+      "66aa28761044f4b8a831364f76a76a8a03cc892fccd33b89bde0f5229db80c51",
+      "15e1a4f33ecb38b581c35b8daf5c5c675b724244d98834237befcee161e6f967"
+    ],
+    "editor/images/icon-open-project.svg": [
+      "94ac3dd55f334d09ffda8d4965863977c96cbbc061ada82e8b5a0f9b14789a22"
     ],
     "editor/images/icon-playtest.png": [
-      "0ae3605dd3d3040697b11545ee8401ec297c890e9ca8ee060ba2de57996b0ee9"
+      "0ae3605dd3d3040697b11545ee8401ec297c890e9ca8ee060ba2de57996b0ee9",
+      "f2d2e474097af3b44b0c7505c0e12149fbc940b68498d5a7ed713caa589ccf6e"
+    ],
+    "editor/images/icon-playtest.svg": [
+      "b68287790cc692a260e684a879c98b252e821063fe322133229561a2d7cbed2e"
+    ],
+    "editor/images/icon-plugins.png": [
+      "f8fc539dda281272d5616d37d2edf27a78b6f8dd9a53c39250db6da6a45973e7"
     ],
     "editor/images/icon-plugins.svg": [
-      "1be6158dc6f2201db41b26b873d74519b7202d5b455b4952189fd08f4fe0ec9d"
+      "1be6158dc6f2201db41b26b873d74519b7202d5b455b4952189fd08f4fe0ec9d",
+      "9d9a3bc3907ab0ccac1d798ead93cbd21e9c40d1d0d5e327ff75f4f4e77f7bf9"
+    ],
+    "editor/images/icon-redo.png": [
+      "3fbc20d12e61e9af3b9665ed574e22b8a4645a7211d46359ef0c04f76a96a4bf"
     ],
     "editor/images/icon-redo.svg": [
-      "f1ceac60ce3ab4955afc952a603ac101698c0fe1534dbbc595a5859f874c5578"
+      "f1ceac60ce3ab4955afc952a603ac101698c0fe1534dbbc595a5859f874c5578",
+      "66973943f65463661d7d9368ad5f640b6d1555fd0ad002f167dba1a80f381cb2"
+    ],
+    "editor/images/icon-resource-manager.png": [
+      "7753fd0533a322899f7ade6c88632d2fbe23bccc4492ca2acadc0c27bcdbab18"
     ],
     "editor/images/icon-resource-manager.svg": [
-      "f2719702797db537eb46f3a69feacaad7c91e7cc070fb9496109b8dc6366efea"
+      "f2719702797db537eb46f3a69feacaad7c91e7cc070fb9496109b8dc6366efea",
+      "b6c651e25b4b0164682361e4dfd2c13043d518d2696c348176fb1274e311163c"
     ],
     "editor/images/icon-save.png": [
-      "8b354d74d47e188396f91771d08e06078d6f204e85e174205a7ecbb2813f7ee7"
+      "8b354d74d47e188396f91771d08e06078d6f204e85e174205a7ecbb2813f7ee7",
+      "4284b6f300d71324feca52ec7d2f4442fbe2e4ce3f76bf270ee01a9bc05616da"
+    ],
+    "editor/images/icon-save.svg": [
+      "f7d3557b0130bca6a94f75d424b97082c6b6e7688fdc5efac57d92d91f9b227e"
+    ],
+    "editor/images/icon-search.png": [
+      "691c12c7c4a90fbeceb290b1a3759460e33a8c7f06b4c2622f38d8d1a9936d1e"
+    ],
+    "editor/images/icon-search.svg": [
+      "e827401f5e6a9bd075a341500e08f43caf0ffb66789975ce91fc403b1846d98a"
+    ],
+    "editor/images/icon-shadow-pen.png": [
+      "28db6ee3f6fb70bf02451d3dc1fc5474ec16acfe7125eb7c9be9c8c6cc539440"
     ],
     "editor/images/icon-shadow-pen.svg": [
-      "67e98c15f9c0958e1012def0c76c4acf6ea1c229cc0dba3cad8efc03091956ec"
+      "67e98c15f9c0958e1012def0c76c4acf6ea1c229cc0dba3cad8efc03091956ec",
+      "9659fb6be2d681dd10c8eb37b47ac996c76237ea3e54901b04ef1539834d4555"
+    ],
+    "editor/images/icon-single.png": [
+      "68b9a8db3808984f2282f1cadb1c2dfcd639bd68a059b2a4172c55d8915c0e40"
     ],
     "editor/images/icon-single.svg": [
-      "eecee57da49715bf04ec946c3b7435d836878df8c5d7c6f5c164934c9cee3478"
+      "eecee57da49715bf04ec946c3b7435d836878df8c5d7c6f5c164934c9cee3478",
+      "3400288cda3a946b04c8e9f7ee23273b6b61865682cbbde5f45e378dbc29efb6"
+    ],
+    "editor/images/icon-speaker.png": [
+      "880a4f089891b2f6488e27bacfe037f000ea47a4ea54dc7433a5e43002d1b4c9"
     ],
     "editor/images/icon-speaker.svg": [
-      "2b56013b1b00409f4db82631a17a03cba4bb5eb4e1237960c4dd57b8fff388c6"
+      "2b56013b1b00409f4db82631a17a03cba4bb5eb4e1237960c4dd57b8fff388c6",
+      "409919071a6b2df98875b270bbdf230ed833ee447a3d395af37c95dc1b61c7f0"
+    ],
+    "editor/images/icon-undo.png": [
+      "527fe1726d30c23d5374a2a9835221cde9d74afa9b42c133f02baeff5e676737"
     ],
     "editor/images/icon-undo.svg": [
-      "cd57622159485a48e8eeb7917a40ec7d40685655de9886417e9a3a706e376d0b"
+      "cd57622159485a48e8eeb7917a40ec7d40685655de9886417e9a3a706e376d0b",
+      "a7a09f5f037e2b2e7465224718e4bc08d2f6e088836ffec49d9f085a1da5b673"
     ],
     "editor/images/icon.ico": [
-      "908dccbd94f1e81bf349638b780ec205b0f639f2bc0a7c0c0d0951af14db87e2"
+      "908dccbd94f1e81bf349638b780ec205b0f639f2bc0a7c0c0d0951af14db87e2",
+      "d96ae5020d462fefdc6853cfe4bc5035f9304a024f7ce19332eeb2e98e5b4a5d"
     ],
     "editor/images/icon.png": [
-      "f639e4ccd9b9b56052ad3c9230ddabcbd10e73984dcc3ee955d560d7c83d98ff"
+      "f639e4ccd9b9b56052ad3c9230ddabcbd10e73984dcc3ee955d560d7c83d98ff",
+      "87b96b9fca5db7219c97d4921ea6dbecc925c95f0a4b67039ff2c7da01825a10"
     ],
     "editor/images/logo.png": [
-      "82cb4113dfba70b5d7dec96d7ead47e19ba310c4a23162f3be66f3e3fe4b5eb3"
+      "82cb4113dfba70b5d7dec96d7ead47e19ba310c4a23162f3be66f3e3fe4b5eb3",
+      "87b96b9fca5db7219c97d4921ea6dbecc925c95f0a4b67039ff2c7da01825a10"
     ],
     "editor/images/rpg-reactor-itch.png": [
       "2fd22c32abd1d1f34357266ba06039e81828aafc5974ae857656b75a2cdd4ed2"
@@ -266,6 +400,8 @@
     "editor/src/ironmoon/ContentEditor.js": "text",
     "editor/src/ironmoon/DefoldBridge.js": "text",
     "editor/src/ironmoon/EventBlocks.js": "text",
+    "editor/src/ironmoon/EventCalls.js": "text",
+    "editor/src/ironmoon/EventGroups.js": "text",
     "editor/src/ironmoon/EventTest.js": "text",
     "editor/src/ironmoon/FormDrafts.js": "text",
     "editor/src/ironmoon/GameConnection.js": "text",
@@ -373,6 +509,7 @@
     "editor/tests/helpers/vehicles-drive-world.cjs": "text",
     "editor/tests/ironmoon-3d-prune.test.cjs": "text",
     "editor/tests/ironmoon-audio-validation.test.cjs": "text",
+    "editor/tests/ironmoon-author-groups.test.cjs": "text",
     "editor/tests/ironmoon-authoring.test.cjs": "text",
     "editor/tests/ironmoon-command-boundaries.test.cjs": "text",
     "editor/tests/ironmoon-command-schema.test.cjs": "text",

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ironmoon Author · Map &amp; Story Editor</title>
+    <title>RPG Rebuilder · Map &amp; Story Editor</title>
     <link rel="icon" href="images/icon.png">
     <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/styles.css">
@@ -27,7 +27,7 @@
             z-index: 10000;
             flex-direction: column;
         ">
-            <div style="color: var(--color-text); font-size: 24px; margin-bottom: 12px;">RPG Reactor · Map &amp; Story Editor</div>
+            <div style="color: var(--color-text); font-size: 24px; margin-bottom: 12px;">RPG Rebuilder · Map &amp; Story Editor</div>
             <div data-i18n="app.loading" style="color: var(--color-text-muted); font-size: 14px;">Loading...</div>
         </div>
 
@@ -77,86 +77,63 @@
                 <div class="html-submenu" id="submenu-help" style="display: none; position: absolute; top: 100%; left: 0; background-color: var(--color-bg-toolbar); color: var(--color-text); border: 1px solid var(--color-border); min-width: 200px; z-index: 10000; box-shadow: var(--shadow-popup);">
                     <div class="html-menu-option" data-action="devtools" data-i18n="menu.developerTools" style="padding: 8px 16px; cursor: pointer;">Developer Tools</div>
                     <div style="height: 1px; background: var(--color-border); margin: 4px 0;"></div>
-                    <a class="html-menu-option external-link" href="https://rpgcatalyst.com" target="_blank" rel="noreferrer" data-i18n="about.catalyst" style="display: block; padding: 8px 16px; color: inherit; text-decoration: none;">RPG Catalyst Forums</a>
+                    <a class="html-menu-option external-link" href="https://github.com/morrussa/ironmoon-author" target="_blank" rel="noreferrer" style="display: block; padding: 8px 16px; color: inherit; text-decoration: none;">RPG Rebuilder on GitHub</a>
                     <div style="height: 1px; background: var(--color-border); margin: 4px 0;"></div>
-                    <div class="html-menu-option" data-action="about" data-i18n="menu.about" style="padding: 8px 16px; cursor: pointer;">About RPG Reactor</div>
+                    <div class="html-menu-option" data-action="about" data-i18n="menu.about" style="padding: 8px 16px; cursor: pointer;">About RPG Rebuilder</div>
                 </div>
             </div>
             <button id="language-button" type="button" class="html-menu-option" data-action="options" title="Language" aria-label="Language" data-i18n-title="options.language" data-i18n-aria="options.language">
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="display:block;pointer-events:none;">
-                    <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
-                    <path d="M3.8 12h16.4M12 3.5c2.1 2.4 3.2 5.2 3.2 8.5S14.1 18.1 12 20.5M12 3.5C9.9 5.9 8.8 8.7 8.8 12s1.1 6.1 3.2 8.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
-                    <path d="M6.3 7.2h11.4M6.3 16.8h11.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
-                    <path d="M17.4 5.1h4.1v3.5h-1.2l-1 1.3-1-1.3h-.9z" fill="var(--color-accent-bright)" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/>
-                </svg>
+                <img src="images/icon-language.png" width="18" height="18" alt="">
                 <span id="language-button-code" aria-hidden="true"></span>
             </button>
         </div>
 
         <!-- Toolbar - only shown when project is loaded -->
         <div id="toolbar" class="project-only" style="display: none;">
-            <button class="tool-button" data-action="new-project" title="New Project" data-i18n-title="toolbar.title.newProject"><img src="images/icon-new-project.png"></button>
-            <button class="tool-button" data-action="open-project" title="Open Project" data-i18n-title="toolbar.title.openProject"><img src="images/icon-open-project.png"></button>
-            <button class="tool-button" data-action="save" title="Save Project" data-i18n-title="toolbar.title.saveProject"><img src="images/icon-save.png"></button>
+            <button class="tool-button" data-action="new-project" title="New Project" data-i18n-title="toolbar.title.newProject"><img src="images/icon-new-project.png" alt=""></button>
+            <button class="tool-button" data-action="open-project" title="Open Project" data-i18n-title="toolbar.title.openProject"><img src="images/icon-open-project.png" alt=""></button>
+            <button class="tool-button" data-action="save" title="Save Project" data-i18n-title="toolbar.title.saveProject"><img src="images/icon-save.png" alt=""></button>
             <div class="toolbar-separator"></div>
-            <button class="tool-button" id="undo-btn" data-action="undo" title="Undo (Ctrl+Z)" data-i18n-title="toolbar.title.undo" disabled><img src="images/icon-undo.svg" alt=""></button>
-            <button class="tool-button" id="redo-btn" data-action="redo" title="Redo (Ctrl+Y)" data-i18n-title="toolbar.title.redo" disabled><img src="images/icon-redo.svg" alt=""></button>
+            <button class="tool-button" id="undo-btn" data-action="undo" title="Undo (Ctrl+Z)" data-i18n-title="toolbar.title.undo" disabled><img src="images/icon-undo.png" alt=""></button>
+            <button class="tool-button" id="redo-btn" data-action="redo" title="Redo (Ctrl+Y)" data-i18n-title="toolbar.title.redo" disabled><img src="images/icon-redo.png" alt=""></button>
             <div class="toolbar-separator"></div>
-            <button class="tool-button" data-action="playtest" title="Preview the selected map in an isolated game workspace; shipped exports and the default entry are unchanged." aria-label="Local Defold Playtest" data-i18n-title="ironmoon.playtestHint" data-i18n-aria="ironmoon.playtest"><img src="images/icon-playtest.png"></button>
+            <button class="tool-button" data-action="playtest" title="Preview the selected map in an isolated game workspace; shipped exports and the default entry are unchanged." aria-label="Local Defold Playtest" data-i18n-title="ironmoon.playtestHint" data-i18n-aria="ironmoon.playtest"><img src="images/icon-playtest.png" alt=""></button>
             <div class="toolbar-separator"></div>
             <!-- Drawing Tools -->
             <span class="toolbar-label" data-i18n="toolbar.tileset">Tileset:</span>
-            <button class="tool-button tool-draw-mode active" data-tool="pencil" title="Single Tile Tool" data-i18n-title="toolbar.title.singleTile"><img src="images/icon-single.svg" alt=""></button>
-            <button class="tool-button tool-draw-mode" data-tool="rectangle" title="Rectangular Area Tool" data-i18n-title="toolbar.title.rectangle"><img src="images/icon-area.svg" alt=""></button>
-            <button class="tool-button tool-draw-mode" data-tool="circle" title="Circular Area Tool (Alt: from the center)" data-i18n-title="toolbar.title.circle"><img src="images/icon-circular-area.svg" alt=""></button>
-            <button class="tool-button tool-draw-mode" data-tool="fill" title="Fill Tool" data-i18n-title="toolbar.title.fill"><img src="images/icon-fill.svg" alt=""></button>
+            <button class="tool-button tool-draw-mode active" data-tool="pencil" title="Single Tile Tool" data-i18n-title="toolbar.title.singleTile"><img src="images/icon-single.png" alt=""></button>
+            <button class="tool-button tool-draw-mode" data-tool="rectangle" title="Rectangular Area Tool" data-i18n-title="toolbar.title.rectangle"><img src="images/icon-area.png" alt=""></button>
+            <button class="tool-button tool-draw-mode" data-tool="circle" title="Circular Area Tool (Alt: from the center)" data-i18n-title="toolbar.title.circle"><img src="images/icon-circular-area.png" alt=""></button>
+            <button class="tool-button tool-draw-mode" data-tool="fill" title="Fill Tool" data-i18n-title="toolbar.title.fill"><img src="images/icon-fill.png" alt=""></button>
             <div class="toolbar-separator"></div>
-            <button class="tool-button" data-action="shadow-pen" title="Shadow Pen (Toggle shadows on tiles)" data-i18n-title="toolbar.title.shadowPen"><img src="images/icon-shadow-pen.svg" alt="" onerror="this.style.display='none';"></button>
-            <button class="tool-button" data-action="eraser" title="Erase Tiles (Layer-Aware)" data-i18n-title="toolbar.title.eraser"><img src="images/icon-erase.svg" alt="" onerror="this.style.display='none';"></button>
+            <button class="tool-button" data-action="shadow-pen" title="Shadow Pen (Toggle shadows on tiles)" data-i18n-title="toolbar.title.shadowPen"><img src="images/icon-shadow-pen.png" alt="" onerror="this.style.display='none';"></button>
+            <button class="tool-button" data-action="eraser" title="Erase Tiles (Layer-Aware)" data-i18n-title="toolbar.title.eraser"><img src="images/icon-erase.png" alt="" onerror="this.style.display='none';"></button>
             <div class="toolbar-separator"></div>
             <!-- Layer Selection -->
             <span class="toolbar-label" data-i18n="toolbar.layer">Layer:</span>
-            <button class="tool-button layer-mode active" data-layer="auto" title="Auto-Select Layer (Smart Stacking)" data-i18n-title="toolbar.title.autoLayer"><img src="images/icon-LA.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='LA';"></button>
-            <button class="tool-button layer-mode" data-layer="0" title="Layer 1" data-i18n-title="toolbar.title.layer1"><img src="images/icon-L1.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L1';"></button>
-            <button class="tool-button layer-mode" data-layer="1" title="Layer 2" data-i18n-title="toolbar.title.layer2"><img src="images/icon-L2.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L2';"></button>
-            <button class="tool-button layer-mode" data-layer="2" title="Layer 3" data-i18n-title="toolbar.title.layer3"><img src="images/icon-L3.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L3';"></button>
-            <button class="tool-button layer-mode" data-layer="3" title="Layer 4" data-i18n-title="toolbar.title.layer4"><img src="images/icon-L4.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L4';"></button>
+            <button class="tool-button layer-mode active" data-layer="auto" title="Auto-Select Layer (Smart Stacking)" data-i18n-title="toolbar.title.autoLayer"><img src="images/icon-LA.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='LA';"></button>
+            <button class="tool-button layer-mode" data-layer="0" title="Layer 1" data-i18n-title="toolbar.title.layer1"><img src="images/icon-L1.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L1';"></button>
+            <button class="tool-button layer-mode" data-layer="1" title="Layer 2" data-i18n-title="toolbar.title.layer2"><img src="images/icon-L2.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L2';"></button>
+            <button class="tool-button layer-mode" data-layer="2" title="Layer 3" data-i18n-title="toolbar.title.layer3"><img src="images/icon-L3.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L3';"></button>
+            <button class="tool-button layer-mode" data-layer="3" title="Layer 4" data-i18n-title="toolbar.title.layer4"><img src="images/icon-L4.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='L4';"></button>
 
             <!-- Tools Section -->
             <div class="toolbar-separator"></div>
             <span class="toolbar-label" data-i18n="toolbar.tools">Tools:</span>
-            <button class="tool-button" id="toolbar-event-manager-btn" data-action="toggle-event-mode" title="Event Manager" data-i18n-title="toolbar.title.eventManager"><img src="images/icon-event.png" onerror="this.style.display='none'; this.parentElement.innerHTML='EV';"></button>
+            <button class="tool-button" id="toolbar-event-manager-btn" data-action="toggle-event-mode" title="Event Manager" data-i18n-title="toolbar.title.eventManager"><img src="images/icon-event.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='EV';"></button>
 
             <button class="tool-button" id="toolbar-database-btn" data-action="open-database" title="Database" data-i18n-title="toolbar.title.database">
-                <img src="images/icon-database.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='DB';">
+                <img src="images/icon-database.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='DB';">
             </button>
 
             <button class="tool-button" id="toolbar-resource-manager-btn" data-action="resource-manager" title="Resource Manager" data-i18n-title="menu.resourceManager">
-                <img src="images/icon-resource-manager.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='RM';">
+                <img src="images/icon-resource-manager.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='RM';">
             </button>
-            <button class="tool-button" data-action="audio-player" title="Audio Player" data-i18n-title="toolbar.title.audioPlayer"><img src="images/icon-speaker.svg" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='♪';"></button>
-
-<!-- Forge Section -->
+            <button class="tool-button" data-action="audio-player" title="Audio Player" data-i18n-title="toolbar.title.audioPlayer"><img src="images/icon-speaker.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='♪';"></button>
             <div class="toolbar-separator"></div>
-
-<div class="toolbar-separator"></div>
-            <!-- Search everything (GlobalSearch.js): also Ctrl+Shift+F and Ctrl+P. A scanner lens: HUD ring, crosshair ticks, the Forge's spark. -->
             <span class="toolbar-label" data-i18n="toolbar.search">Search:</span>
             <button class="tool-button" id="global-search-btn" title="Search (Ctrl+Shift+F)" aria-label="Search">
-                <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-                    <defs>
-                        <linearGradient id="rr-gs-btn-gold" x1="5" y1="15" x2="51" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3a0"/><stop offset=".3" stop-color="#ffd529"/><stop offset=".72" stop-color="#f08a0c"/><stop offset="1" stop-color="#a94d08"/></linearGradient>
-                        <radialGradient id="rr-gs-btn-glass" cx="22" cy="22" r="20" gradientUnits="userSpaceOnUse"><stop stop-color="#e9fdff"/><stop offset=".35" stop-color="#5fe0ff"/><stop offset=".8" stop-color="#1563d6"/><stop offset="1" stop-color="#0a2a7a"/></radialGradient>
-                        <radialGradient id="rr-gs-btn-spark"><stop stop-color="#fff"/><stop offset=".28" stop-color="#fffbd5"/><stop offset=".62" stop-color="#ffd529"/><stop offset="1" stop-color="#d7318f"/></radialGradient>
-                    </defs>
-                    <path d="M37 40l5-5 17 15c1.5 1.4 1.5 3.6 0 5l-1 1c-1.4 1.5-3.6 1.5-5 0z" fill="url(#rr-gs-btn-gold)" stroke="#010718" stroke-width="4" stroke-linejoin="round"/>
-                    <path d="M47 45l5 5" stroke="#072b95" stroke-width="2.6" stroke-linecap="round"/>
-                    <circle cx="24" cy="24" r="18" fill="url(#rr-gs-btn-glass)" stroke="#010718" stroke-width="4.5"/>
-                    <circle cx="24" cy="24" r="13" fill="none" stroke="#ffd529" stroke-width="3" stroke-dasharray="15.4 5" transform="rotate(-38 24 24)"/>
-                    <path d="M24 17v3M24 28v3M17 24h3M28 24h3" stroke="#e9fdff" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M14 18a11 11 0 0 1 6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-                    <path d="M52 2c1.2 4.3 3 6.4 7 7.4-4 1-5.8 3.1-7 7.4-1.2-4.3-3-6.4-7-7.4 4-1 5.8-3.1 7-7.4z" fill="url(#rr-gs-btn-spark)" stroke="#d7318f" stroke-width="1.8" stroke-linejoin="round"/>
-                </svg>
+                <img src="images/icon-search.png" alt="">
             </button>
         </div>
 
@@ -165,7 +142,7 @@
             <!-- Welcome Screen - shown when no project is loaded -->
             <div id="welcome-screen">
                 <div class="welcome-content">
-                    <h1>RPG Reactor</h1>
+                    <h1>RPG Rebuilder</h1>
 
                     <p class="welcome-tagline">
                          <span>2D 地图 · 剧情事件 · 演出</span>
@@ -535,14 +512,14 @@
     <div id="about-modal" class="modal rr-modal-overlay">
         <div class="modal-content rr-modal rr-about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
             <div class="modal-header rr-modal-header">
-                <h2 id="about-modal-title" class="rr-modal-title">About Ironmoon Author</h2>
+                <h2 id="about-modal-title" class="rr-modal-title" data-i18n="about.title">About RPG Rebuilder</h2>
                 <button type="button" class="modal-close rr-modal-close" id="about-modal-close" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body rr-modal-body rr-about-body">
                 <div class="rr-about-overview">
-                    <img class="rr-about-logo" src="images/logo.png" alt="RPG Reactor" width="112" height="112" onerror="this.style.display='none'">
+                    <img class="rr-about-logo" src="images/logo.png" alt="RPG Rebuilder" width="112" height="112" onerror="this.style.display='none'">
                     <div class="rr-about-summary">
-                        <h3>Ironmoon Author v0.1.0</h3>
+                        <h3 data-i18n="about.version">RPG Rebuilder v0.1.0</h3>
                         <p>A focused 2D map, event and story presentation editor.</p>
                         <p class="rr-about-compatibility">
                             Developer preview with a Lua event core. Graphical Playtest requires a connected game.
@@ -553,7 +530,7 @@
                 <section class="rr-about-links" aria-labelledby="about-links-title">
                     <h3 id="about-links-title">Project and upstream</h3>
                     <div class="rr-about-link-grid">
-                        <a class="external-link" href="https://github.com/morrussa/ironmoon-author" target="_blank" rel="noreferrer">Ironmoon Author source and issues</a>
+                        <a class="external-link" href="https://github.com/morrussa/ironmoon-author" target="_blank" rel="noreferrer">RPG Rebuilder source and issues</a>
                         <a class="external-link" href="https://github.com/Psychronic-Games/RPGReactor" target="_blank" rel="noreferrer">RPG Reactor — original upstream</a>
                     </div>
                 </section>
@@ -832,6 +809,8 @@
     <script src="src/event/commands/MovePictureEditor.js"></script>
     <script src="src/ironmoon/PictureEditor.js"></script>
     <script src="src/ironmoon/GameConnection.js"></script>
+    <script src="src/ironmoon/EventGroups.js"></script>
+    <script src="src/ironmoon/EventCalls.js"></script>
     <script src="src/ironmoon/EventBlocks.js"></script>
     <script src="src/event/commands/RotatePictureEditor.js"></script>
     <script src="src/event/commands/TintPictureEditor.js"></script>

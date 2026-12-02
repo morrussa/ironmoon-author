@@ -35,7 +35,7 @@ test('block rendering maps edits and actions to original rows and keeps wait fee
         insert:(i,indent,c)=>calls.push(['insert',i,indent,c?.code]),folded:()=>false,fold(){},refresh(){},menu(){}});
     assert.match(container.textContent,/等待选择/);assert.match(container.textContent,/等待结束后继续/);
     container.querySelectorAll('button').find(b=>b.textContent==='＋ 动作').onclick({stopPropagation(){}});
-    assert.deepEqual(calls[0],['insert',8,2,undefined]);
+    assert.deepEqual(calls[0],['insert',7,2,undefined]); // actual gap before the body's terminator
     assert.equal(JSON.stringify(list),before);
 });
 test('presentation segments remain a single ordered block and malformed branches remain visible',()=>{

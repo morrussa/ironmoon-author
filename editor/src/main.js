@@ -1,4 +1,4 @@
-// RPG Reactor - Main Entry Point (Refactored)
+// RPG Rebuilder - Main Entry Point (Refactored)
 // This is the main orchestrator that coordinates all subsystems
 
 class RPGReactor {
@@ -1356,7 +1356,7 @@ class RPGReactor {
         // ship the bundled demo's name and show it for every project, because
         // nothing ever wrote to it after construction.
         const label = titlebar.querySelector('.compat-titlebar-title');
-        if (label) label.textContent = document.title || 'RPG Reactor';
+        if (label) label.textContent = document.title || 'RPG Rebuilder';
 
         document.body.insertBefore(titlebar, document.body.firstChild);
 

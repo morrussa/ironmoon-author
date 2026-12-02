@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs>
+    <linearGradient id="enamel" x2=".2" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#bdf9f1"/><stop offset=".52" stop-color="#56cfc9"/><stop offset="1" stop-color="#218997"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".25" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff2c2"/><stop offset=".55" stop-color="#f6c477"/><stop offset="1" stop-color="#cd8447"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".15" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f0f2e6"/><stop offset="1" stop-color="#93adba"/>
+    </linearGradient>
+  </defs>
+            <g stroke="#233643" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="5" width="26" height="20" rx="3.5" fill="url(#enamel)"/>
+    <rect x="6" y="8" width="20" height="13.5" rx="1.5" fill="#183944"/>
+    <path fill="url(#brass)" d="M13 10l8 5-8 4.5z"/><path fill="none" stroke="#a8cbc8" d="M11 28h10"/>
+  </g></svg>

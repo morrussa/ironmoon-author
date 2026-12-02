@@ -902,21 +902,7 @@
         }
     };
 
-    // The toolbar's scanner lens, the same picture as its button (index.html #global-search-btn), its own gradient ids.
-    GlobalSearch.ICON = `<svg class="rr-global-search-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-        <defs>
-        <linearGradient id="rr-gs-gold" x1="5" y1="15" x2="51" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#fff3a0"/><stop offset=".3" stop-color="#ffd529"/><stop offset=".72" stop-color="#f08a0c"/><stop offset="1" stop-color="#a94d08"/></linearGradient>
-        <radialGradient id="rr-gs-glass" cx="22" cy="22" r="20" gradientUnits="userSpaceOnUse"><stop stop-color="#e9fdff"/><stop offset=".35" stop-color="#5fe0ff"/><stop offset=".8" stop-color="#1563d6"/><stop offset="1" stop-color="#0a2a7a"/></radialGradient>
-        <radialGradient id="rr-gs-spark"><stop stop-color="#fff"/><stop offset=".28" stop-color="#fffbd5"/><stop offset=".62" stop-color="#ffd529"/><stop offset="1" stop-color="#d7318f"/></radialGradient>
-        </defs>
-        <path d="M37 40l5-5 17 15c1.5 1.4 1.5 3.6 0 5l-1 1c-1.4 1.5-3.6 1.5-5 0z" fill="url(#rr-gs-gold)" stroke="#010718" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M47 45l5 5" stroke="#072b95" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="24" cy="24" r="18" fill="url(#rr-gs-glass)" stroke="#010718" stroke-width="4.5"/>
-        <circle cx="24" cy="24" r="13" fill="none" stroke="#ffd529" stroke-width="3" stroke-dasharray="15.4 5" transform="rotate(-38 24 24)"/>
-        <path d="M24 17v3M24 28v3M17 24h3M28 24h3" stroke="#e9fdff" stroke-width="2" stroke-linecap="round"/>
-        <path d="M14 18a11 11 0 0 1 6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-        <path d="M52 2c1.2 4.3 3 6.4 7 7.4-4 1-5.8 3.1-7 7.4-1.2-4.3-3-6.4-7-7.4 4-1 5.8-3.1 7-7.4z" fill="url(#rr-gs-spark)" stroke="#d7318f" stroke-width="1.8" stroke-linejoin="round"/>
-        </svg>`;
+    GlobalSearch.ICON = '<img class="rr-global-search-icon" src="images/icon-search.png" alt="">';
 
     root.RRGlobalSearch = GlobalSearch;
     const start = () => {

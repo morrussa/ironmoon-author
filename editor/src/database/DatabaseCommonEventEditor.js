@@ -241,6 +241,7 @@ class DatabaseCommonEventEditor {
             indentBase: 61,
             indentStep: 20,
             list: () => event.list,
+            revealGroup:command=>this._blockFolds?.delete(command),
             dragIndices: pressed => {
                 // A drag from an unselected row moves that row; from a
                 // selected one, the whole selection.
@@ -272,6 +273,7 @@ class DatabaseCommonEventEditor {
             this._blockFolds ||= new WeakSet();
             IronmoonEventBlocks.render(container,event,{
                 common:true,formatter:this._getFormatter(),selected:index=>this.selectedCommandIndices.includes(index),
+                toolbar:container.closest('.database-section')?.querySelector('.database-section-header'),
                 select:(index,e)=>{
                     if(e.shiftKey&&typeof this._selectionAnchor==='number'){
                         const low=Math.min(this._selectionAnchor,index),high=Math.max(this._selectionAnchor,index);
@@ -283,6 +285,13 @@ class DatabaseCommonEventEditor {
                 },
                 edit:index=>this.editCommand(index,event),
                 insert:(index,indent,command)=>this.insertNewCommand(event,index,{indent,command}),
+                paste:(index,indent)=>this.pasteCommands(event,container,{index,indent}),
+                selection:()=>this.selectedCommandIndices,
+                copyCalls:()=>IronmoonEventCalls.copy(this._getFormatter(),event,
+                    this.expandToBlocks(this.selectedCommandIndices,event),this._getFormatter(),event.id,
+                    `公共事件 #${event.id} ${event.name}`),
+                openCall:(index,button)=>IronmoonEventCalls.show(button,this._getFormatter(),event.list[index].parameters[0],
+                    `${event.name} · ${index+1}`),
                 addCondition:index=>{
                     const kind=event.list[index]?.parameters?.[0];
                     if(kind!==100&&(![0,1,2,4,8].includes(kind)||kind===4&&event.list[index].parameters[2]!==0)){this.editCommand(index,event);return;}
@@ -290,11 +299,23 @@ class DatabaseCommonEventEditor {
                     IronmoonEventBlocks.addCondition(formatter,event,index,()=>{this.persistEvent();this.renderCommandList(container,event);},container.ownerDocument);
                 },
                 refresh:()=>{this.persistEvent();this.renderCommandList(container,event);},
+                redraw:()=>this.renderCommandList(container,event),
                 folded:command=>this._blockFolds.has(command),
                 fold:command=>{if(this._blockFolds.has(command))this._blockFolds.delete(command);else this._blockFolds.add(command);},
                 menu:e=>this.showCommandContextMenu(e.clientX,e.clientY,event,container)
             });
-            container.scrollTop=previousScrollTop;return;
+            container.scrollTop=previousScrollTop;
+            if (this._returnToCall?.id === event.id) {
+                const {index}=this._returnToCall;
+                this._returnToCall=null;
+                if (event.list[index]?.code===117) {
+                    this.selectedCommandIndices=[index]; this._selectionAnchor=index;
+                    this.updateCommandSelectionStyles(container);
+                    container.querySelector(`.command-item[data-index="${index}"]`)?.scrollIntoView({block:'nearest'});
+                    container.focus({preventScroll:true});
+                }
+            }
+            return;
         }
         event.list.forEach((cmd, idx) => {
             // Plugin arguments are shown only when their command is expanded.
@@ -468,7 +489,10 @@ class DatabaseCommonEventEditor {
         const refreshList = () => {
             this.persistEvent();
             const container = document.getElementById('common-event-command-list');
-            if (container) this.renderCommandList(container, event);
+            if (container) {
+                this.renderCommandList(container, event);
+                container.focus({preventScroll:true});
+            }
         };
 
         const ECL = this._eventCommandListClass();
@@ -727,6 +751,9 @@ class DatabaseCommonEventEditor {
         };
 
         // Helper: simple single-command replace
+        if (typeof IronmoonEventGroups !== 'undefined' && IronmoonEventGroups.marker(command)) {
+            return IronmoonEventGroups.rename(document.getElementById('common-event-command-list'),event,idx,refreshList);
+        }
         if(typeof IronmoonPictureEditor!=='undefined'&&globalThis.IronmoonAuthoring&&IronmoonPictureEditor.accepts(command)){
             this.getEditor('pictureOperation',IronmoonPictureEditor).show(command,edited=>{
                 if(!isCurrent()||event.list[idx]!==command)return;
@@ -1459,7 +1486,7 @@ class DatabaseCommonEventEditor {
         if (container) this.renderCommandList(container, event);
     }
 
-    async pasteCommands(event, container) {
+    async pasteCommands(event, container, placement) {
         const isCurrent = this.parentEditor?.captureDetailContext?.() || (() => true);
         const targetEvent = this.currentEvent;
         const selected = [...this.selectedCommandIndices];
@@ -1489,9 +1516,13 @@ class DatabaseCommonEventEditor {
         }
         ECL.ensureTerminator(event.list);
         const selectedIndex = selected.length > 0 ? Math.max(...selected) : -1;
-        let insertAt = selectedIndex >= 0 ? selectedIndex + 1 : event.list.length - 1;
+        if (!placement && selected.length === 1 && typeof IronmoonEventGroups !== 'undefined') {
+            placement = IronmoonEventGroups.target(event.list, selectedIndex);
+            if (placement) this._blockFolds?.delete(event.list[selectedIndex]);
+        }
+        let insertAt = placement?.index ?? (selectedIndex >= 0 ? selectedIndex + 1 : event.list.length - 1);
         insertAt = ECL.safeInsertionIndex(event.list, insertAt);
-        const baseIndent = ECL.insertionIndent(event.list, insertAt);
+        const baseIndent = placement?.indent ?? ECL.insertionIndent(event.list, insertAt);
         ECL.rebaseInsertIndent(pasted, baseIndent);
         pasted.forEach((cmd, i) => {
             event.list.splice(insertAt + i, 0, cmd);

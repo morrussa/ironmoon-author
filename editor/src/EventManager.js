@@ -1605,7 +1605,9 @@ class EventManager {
 
         if (kind === 'treasure') {
             const rewardKind = config.rewardKind || 'item';
-            const rewardId = Math.max(1, Number(config.rewardId) || 1);
+            const rewardId = Number(config.rewardId);
+            if (rewardKind !== 'gold' && (!Number.isSafeInteger(rewardId) || rewardId < 1))
+                throw new Error('请选择已有的奖励。');
             const amount = Math.max(1, Number(config.amount) || 1);
             const rewardCodes = { item: 126, weapon: 127, armor: 128 };
             const reward = rewardKind === 'gold'
@@ -1841,10 +1843,18 @@ class EventManager {
                     option.textContent = `#${entry.id} ${entry.name || ''}`;
                     rewardData.appendChild(option);
                 }
-                config.rewardId = Number(rewardData.value) || 1;
+                config.rewardId = Number(rewardData.value) || 0;
+                const missing = config.rewardKind !== 'gold' && !config.rewardId;
+                if (missing) {
+                    const empty = document.createElement('option');
+                    empty.value = ''; empty.textContent = '暂无奖励可选，请先绑定游戏引用';
+                    rewardData.appendChild(empty);
+                }
+                rewardData.disabled = missing || config.rewardKind === 'gold';
+                dialog.querySelector('.quick-event-create').disabled = missing;
             };
             rewardType.addEventListener('change', populateRewards);
-            rewardData.addEventListener('change', () => { config.rewardId = Number(rewardData.value) || 1; });
+            rewardData.addEventListener('change', () => { config.rewardId = Number(rewardData.value) || 0; });
             amount.addEventListener('input', () => { config.amount = Math.max(1, Number(amount.value) || 1); });
             message.addEventListener('input', () => { config.message = message.value; });
             row(tt('Reward Type:'), rewardType);

@@ -1,5 +1,9 @@
 // A view of native event rows. Branches, waits and execution stay in the existing VM.
 class IronmoonEventBlocks {
+    static groups() {
+        return typeof IronmoonEventGroups !== 'undefined' ? IronmoonEventGroups
+            : typeof require === 'function' ? require('./EventGroups.js') : null;
+    }
     static listClass() {
         return typeof EventCommandList!=='undefined'?EventCommandList:require('../event/EventCommandList.js');
     }
@@ -36,7 +40,7 @@ class IronmoonEventBlocks {
             nodes.push({kind:row.code===108?'comment':'action',start:index,end:last});
             index=last+1;
         }
-        return nodes;
+        return this.groups()?.collect(list,nodes) || nodes;
     }
     static summary(formatter,list,node) {
         const info=formatter.getCommandInfo(list[node.start],{list},node.start);
@@ -65,23 +69,62 @@ class IronmoonEventBlocks {
         const document=container.ownerDocument||globalThis.document,ECL=this.listClass(),list=page.list;
         const root=document.createElement('div');root.className='command-list-container event-block-view';
         const refresh=()=>adapter.refresh();
+        const groups=this.groups();
         const button=(parent,text,run,cls='rr-btn-chip')=>{
             const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;
-            b.onclick=event=>{event.stopPropagation();run();};parent.append(b);return b;
+            b.onclick=event=>{event.stopPropagation();run(b);};parent.append(b);return b;
         };
-        const insert=(parent,index,indent)=>{
+        if(adapter.selection){
+            const host=adapter.toolbar || root;
+            host.querySelector('.event-block-toolbar')?.remove();
+            const toolbar=document.createElement('div');toolbar.className='event-block-toolbar';
+            button(toolbar,'新建空组',()=>{
+                const picked=adapter.selection()[0];
+                const at=picked==null?list.length-1:ECL.ownerIndex(list,picked);
+                const gap=ECL.safeInsertionIndex(list,at);
+                groups.create(container,page,gap,list[gap]?.indent||0,adapter);
+            });
+            button(toolbar,'复制选段与调用内容',adapter.copyCalls);
+            host.append(toolbar);
+        }
+        const insert=(parent,index,indent,label='',groupSlot=false)=>{
             const last=parent.lastElementChild;
             if(last?.classList.contains('event-block-insert')&&Number(last.dataset.index)===Math.min(index,list.length-1))return;
             const tools=document.createElement('div');tools.className='event-block-insert';
-            tools.dataset.index=Math.min(index,list.length-1);
-            if(adapter.common)tools.dataset.cmdIndex=Math.min(index,list.length-1);
-            button(tools,'＋ 动作',()=>adapter.insert(index,indent));
+            const gap=ECL.safeInsertionIndex(list,Math.min(index,list.length-1));
+            tools.dataset.index=gap;tools.dataset.dropGap=gap;tools.dataset.dropIndent=indent;
+            if(adapter.common)tools.dataset.cmdIndex=gap;
+            if(label){
+                const location=document.createElement('span');location.className='event-insert-location';
+                location.textContent=label;tools.append(location);
+            }
+            const add=button(tools,'＋ 动作',()=>adapter.insert(gap,indent));
+            add.setAttribute('aria-label',`${label || '流程末尾'}添加动作`);
+            if(groupSlot){
+                tools.classList.add('event-group-drop');
+                tools.classList.toggle('selected',adapter.selected(gap));
+                tools.tabIndex=0;
+                tools.setAttribute('aria-label',`${label}，拖入指令或按 Ctrl+V 粘贴`);
+                tools.onfocus=()=>adapter.select(gap,{});
+                tools.onclick=e=>{if(!e.target.closest('button,details')){e.stopPropagation();tools.focus();}};
+                tools.onkeydown=e=>{
+                    if(e.target!==tools)return;
+                    if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='v'){
+                        e.preventDefault();e.stopPropagation();adapter.paste(gap,indent);
+                    }else if(!e.ctrlKey&&!e.metaKey&&(e.key==='Enter'||e.key==='Insert')){
+                        e.preventDefault();e.stopPropagation();adapter.insert(gap,indent);
+                    }
+                };
+                button(tools,'粘贴到组内',()=>adapter.paste(gap,indent));
+            }
             const more=document.createElement('details');more.className='event-actions-menu';
-            const label=document.createElement('summary');label.textContent='＋ 分支／注释';label.className='rr-btn-chip';
+            const summary=document.createElement('summary');summary.textContent='＋ 更多';summary.className='rr-btn-chip';
+            summary.setAttribute('aria-label','添加分支、注释或空组');
             const menu=document.createElement('div');menu.className='event-actions-menu-body';
             for(const [text,code] of [['条件分支',111],['玩家选择',102],['循环',112],['注释',108]])
-                button(menu,text,()=>{more.open=false;adapter.insert(index,indent,{code});});
-            more.append(label,menu);tools.append(more);parent.append(tools);
+                button(menu,text,()=>{more.open=false;adapter.insert(gap,indent,{code});});
+            if(groups)button(menu,'新建空组',()=>{more.open=false;groups.create(container,page,gap,indent,adapter);});
+            more.append(summary,menu);tools.append(more);parent.append(tools);
         };
         const row=(parent,node,header=false)=>{
             const index=node.start,command=list[index],info=this.summary(adapter.formatter,list,
@@ -99,15 +142,45 @@ class IronmoonEventBlocks {
             if(wait){const badge=document.createElement('span');badge.className='event-block-wait';badge.textContent=wait;content.append(badge);}
             const tools=document.createElement('div');tools.className='event-block-row-tools';
             if(!ECL.isNoParamCommand(command.code))button(tools,'编辑',()=>adapter.edit(index));
-            button(tools,'＋',()=>adapter.insert(index,command.indent||0));
+            if(command.code===117&&adapter.openCall)
+                button(tools,'查看调用',b=>adapter.openCall(index,b));
             div.append(number,content,tools);
             div.onclick=event=>{if(container._rrDragJustEnded)return;container.focus();adapter.select(index,event);};
             div.ondblclick=event=>{event.stopPropagation();adapter.edit(index);};
-            div.oncontextmenu=event=>{event.preventDefault();adapter.select(index,{});adapter.menu(event,index);};
+            div.oncontextmenu=event=>{event.preventDefault();if(!adapter.selected(index))adapter.select(index,{});adapter.menu(event,index);};
             parent.append(div);return div;
         };
         const render=(parent,nodes,depth)=>{
             for(const node of nodes){
+                if(node.kind==='group'){
+                    const block=document.createElement('section');block.className='event-flow-block event-named-group';
+                    const command=list[node.start],groupName=command.parameters[0];
+                    const heading=document.createElement('div');heading.className='command-item event-group-heading';
+                    heading.dataset.index=node.start;if(adapter.common)heading.dataset.cmdIndex=node.start;
+                    heading.dataset.groupEnd=node.end;
+                    heading.classList.toggle('selected',adapter.selected(node.start));
+                    const folded=adapter.folded(command);
+                    const fold=button(heading,folded?'▸':'▾',()=>{adapter.fold(command);(adapter.redraw||refresh)();});
+                    fold.setAttribute('aria-label',`${folded?'展开':'收起'}组 ${groupName}`);
+                    fold.setAttribute('aria-expanded',String(!folded));
+                    const name=document.createElement('strong');name.textContent=groupName;heading.append(name);
+                    heading.onclick=e=>{container.focus();adapter.select(node.start,e);};
+                    heading.oncontextmenu=e=>{e.preventDefault();adapter.select(node.start,{});adapter.menu(e,node.start);};
+                    button(heading,'改名',()=>groups.rename(container,page,node.start,refresh));
+                    button(heading,'解组',()=>{
+                        list.splice(node.end,1);list.splice(node.start,1);adapter.select(Math.min(node.start,list.length-1),{});refresh();
+                    });
+                    block.append(heading);
+                    if(!folded){
+                        const body=document.createElement('div');body.className='event-block-actions';
+                        render(body,node.children,depth+1);
+                        const location=node.children.length?`组「${groupName}」内`:'空组 · 将指令拖到这里';
+                        insert(body,node.end,command.indent||0,location,true);
+                        block.append(body);
+                    }
+                    parent.append(block);
+                    continue;
+                }
                 if(!node.arms){
                     const card=document.createElement('div');card.className=node.kind==='comment'?'event-block-comment':'event-block-action';
                     row(card,node);parent.append(card);continue;
@@ -116,7 +189,7 @@ class IronmoonEventBlocks {
                 block.dataset.blockStart=node.start;
                 const heading=document.createElement('div');heading.className='event-block-heading';
                 const folded=adapter.folded(list[node.start]);
-                button(heading,folded?'▸ 展开':'▾ 收起',()=>{adapter.fold(list[node.start]);refresh();});
+                button(heading,folded?'▸ 展开':'▾ 收起',()=>{adapter.fold(list[node.start]);(adapter.redraw||refresh)();});
                 const description=document.createElement('span');
                 description.textContent=node.kind==='sequence'?'演出段 · 内部动作依次执行'
                     :list[node.start].code===111?'条件分支 · 执行到这里时判断'
@@ -140,7 +213,11 @@ class IronmoonEventBlocks {
                             button(condition,'＋ 条件',()=>adapter.addCondition(arm.head));
                         const actions=document.createElement('div');actions.className='event-block-actions';
                         render(actions,arm.children,depth+1);
-                        insert(actions,arm.end,arm.indent);
+                        const marker=list[arm.head];
+                        const location=marker.code===402?`选项「${marker.parameters[1]}」内`
+                            :marker.code===411?'否则分支内':marker.code===111?'条件成立时':
+                                node.kind==='sequence'?'演出段内':marker.code===112?'循环内':'本分支内';
+                        insert(actions,arm.end,arm.indent,location);
                         split.append(condition,actions);block.append(split);
                     }
                     if(list[node.start].code===111&&!node.arms.some(arm=>list[arm.head].code===411))
@@ -152,11 +229,12 @@ class IronmoonEventBlocks {
                         });
                 }
                 parent.append(block);
-                insert(parent,node.end+1,list[node.start].indent||0);
+                if(node.end+1<list.length-1 && list[node.end+1]?.code!==0)
+                    insert(parent,node.end+1,list[node.start].indent||0,'分支结束后');
             }
         };
         render(root,this.nodes(list),0);
-        insert(root,list.length-1,0);
+        insert(root,list.length-1,0,'流程末尾');
         container.append(root);
         return root;
     }

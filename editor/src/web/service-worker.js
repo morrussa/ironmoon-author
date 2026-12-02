@@ -76,14 +76,14 @@ self.addEventListener('fetch', event => {
             const record = await storedFile(relativePath);
             if (record) return new Response(method === 'HEAD' ? null : record.data, { headers: { 'Content-Type': contentType(relativePath), 'Cache-Control': 'no-store' } });
         } catch (error) {
-            console.warn('RPG Reactor overlay lookup failed:', error);
+            console.warn('RPG Rebuilder overlay lookup failed:', error);
         }
         if (projectPacks && !relativePath.startsWith('packs/')) {
             try {
                 const packed = await projectPacks.respond(relativePath, event.request);
                 if (packed) return packed;
             } catch (error) {
-                console.warn('RPG Reactor pack read failed:', relativePath, error);
+                console.warn('RPG Rebuilder pack read failed:', relativePath, error);
             }
         }
         return fetch(event.request);

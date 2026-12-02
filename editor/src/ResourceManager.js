@@ -1432,7 +1432,7 @@ class ResourceManager {
         if (this.isWeb()) {
             const result = await window.RPGReactorHost.saveFiles({
                 files,
-                suggestedDirectoryName: `${this.project().name || 'RPG Reactor'} Resources`,
+                suggestedDirectoryName: `${this.project().name || 'RPG Rebuilder'} Resources`,
                 confirmOverwrite: paths => this.confirmReplaceExports(paths),
                 beforeWrite: () => this.projectController.verifyProjectOwnership(ownership)
             });

@@ -354,14 +354,15 @@ class EventCommandPicker {
         if (!tabs.includes(`tab${this.currentTab + 1}`)) this.currentTab = Number(tabs[0]?.slice(3) || 1) - 1;
         tabs.forEach(tabKey => {
             const index = Number(tabKey.slice(3)) - 1;
+            const active = index === this.currentTab && !this.authorTarget;
             const tab = document.createElement('button');
             const names={tab1:'对话与流程',tab2:'场景与演出',tab3:'游戏互动'};
             tab.textContent = this.gameOperations().length ? (names[tabKey]||this.commandData[tabKey].name)
                 : this._sectionName(this.commandData[tabKey].name);
             tab.style.cssText = `
                 padding: 8px 16px;
-                background-color: ${index === this.currentTab ? 'var(--color-accent-bright)' : 'var(--color-bg-input-alt)'};
-                color: ${index === this.currentTab ? 'var(--color-accent-bright-on)' : 'var(--color-text-strong)'};
+                background-color: ${active ? 'var(--color-accent-bright)' : 'var(--color-bg-input-alt)'};
+                color: ${active ? 'var(--color-accent-bright-on)' : 'var(--color-text-strong)'};
                 border: none;
                 border-radius: 3px;
                 cursor: pointer;
@@ -374,6 +375,7 @@ class EventCommandPicker {
                 this.currentTab = index;
                 // A search shows every tab's matches: choosing a tab leaves the search for that tab's own list.
                 this.query = '';
+                this.authorTarget = '';
                 this.renderContent();
                 // The redraw replaced the tab that held the focus: the new one takes it, so Escape and Tab still answer.
                 this.modal.querySelector(`[data-command-tab="${index}"]`)?.focus({ preventScroll: true });
@@ -413,14 +415,18 @@ class EventCommandPicker {
         container.appendChild(tabBar);
         if(typeof IronmoonEventBlocks!=='undefined'){
             const row=document.createElement('label');row.style.cssText='display:flex;gap:10px;align-items:center;padding:0 12px 8px';
-            row.textContent='操作对象';
-            const target=document.createElement('select');target.className='database-field-value';target.setAttribute('aria-label','操作对象');
+            row.textContent='筛选指令类别';
+            const target=document.createElement('select');target.className='database-field-value';target.setAttribute('aria-label','筛选指令类别');
             for(const [id,name] of [['','全部'],['message','对白与选择'],['actor','当前事件与角色'],['picture','图片'],
                 ['screen','镜头与画面'],['audio','声音'],['state','开关与变量'],['flow','流程'],['game','游戏互动']]){
                 const option=document.createElement('option');option.value=id;option.textContent=name;target.append(option);
             }
             target.value=this.authorTarget||'';
-            target.onchange=()=>{this.authorTarget=target.value;this._fillCommands(contentArea);};
+            target.onchange=()=>{
+                this.authorTarget=target.value;
+                this.renderContent();
+                this.modal.querySelector('[aria-label="筛选指令类别"]')?.focus({preventScroll:true});
+            };
             row.append(target);container.append(row);
         }
 
@@ -652,10 +658,9 @@ class EventCommandPicker {
 
             commandBtn.dataset.commandPick = String(command.code);
             commandBtn.addEventListener('click', () => {
-                if (this.callback) {
-                    this.callback(command);
-                }
+                const choose = this.callback;
                 this.close();
+                choose?.(command);
             });
 
             commandsArea.appendChild(commandBtn);

@@ -88,14 +88,23 @@ end
 local function raw_list(value, context)
     need(dense(value, context .. ": raw list") <= 100000, context .. ": raw list exceeds 100000 rows")
     raw_value(value, context)
+    local result, author_indices = array(), nil
     for index, row in ipairs(value) do
         local where = context .. "/command " .. index
         need(type(row) == "table" and not null(row) and not is_array(row)
             and integer(row.code) and integer(row.indent) and type(row.parameters) == "table"
             and not null(row.parameters), where .. ": malformed raw row")
         dense(row.parameters, where .. ": parameters")
+        local group = row.code == 108 and #row.parameters == 1 and type(row.parameters[1]) == "string"
+            and (row.ironmoonGroup == "start" or row.ironmoonGroup == "end")
+        if group then
+            author_indices = author_indices or {}
+        else
+            result[#result + 1] = clone(row)
+            if author_indices then author_indices[#result] = index end
+        end
     end
-    return clone(value)
+    return result, author_indices
 end
 local function stable(value, fallback, context)
     if value == nil or null(value) then value = fallback end
@@ -389,10 +398,11 @@ local function raw_page(page, index, context, source, visuals, ctx)
     move.id, move.enabled, move.solid = stable(page.ironmoonId, "page_" .. index, context), true, default(page.priorityType, 1) == 1
     move.trigger = triggers[default(page.trigger, 0)] or page.trigger
     move.author_name = page.ironmoonName
-    move.commands, move.rm_list = array(), raw_list(page.list, context)
+    local commands, author_indices = raw_list(page.list, context)
+    move.commands, move.rm_list = array(), commands
     move.rm_conditions, move.rm_move_route = clone(conditions), clone(route)
     move.actor = page_actor(page, source, visuals, ctx, context)
-    return move
+    return move, author_indices
 end
 
 local function catalog_with_media(content, bindings)
@@ -456,12 +466,14 @@ function M.build(document, content, options)
         start_map=bindings.maps[tostring(system.startMapId)], project_id=config.id,
         warnings=clone(warnings or array()), references=clone(choices), asset_plan=asset_plan}
     array(bundle.warnings)
-    local common = {}
+    local common, common_indices, page_indices = {}, {}, {}
     records(default(document.common_events, array()), "CommonEvents.json", function(event, id)
-        raw_list(event.list, "CommonEvents.json/" .. id)
+        local commands, indices = raw_list(event.list, "CommonEvents.json/" .. id)
         raw_value(clone(event), "CommonEvents.json/" .. id)
         need(integer(default(event.trigger, 0)), "CommonEvents.json/" .. id .. ": trigger must be numeric")
         common[tostring(id)] = clone(event)
+        common[tostring(id)].list = commands
+        common_indices[id] = indices
     end)
     local stable_ids = {}
     for _, info in ipairs(infos) do
@@ -492,7 +504,11 @@ function M.build(document, content, options)
             need(count >= 1 and count <= 32, context .. ": 1..32 pages are required")
             local pages, page_ids, visuals = array(), {}, {count=0}
             for index, raw in ipairs(event.pages) do
-                local page = raw_page(raw, index, context .. "/page " .. index, source, visuals, ctx)
+                local page, indices = raw_page(raw, index, context .. "/page " .. index, source, visuals, ctx)
+                if indices then
+                    page_indices[identity] = page_indices[identity] or {}
+                    page_indices[identity][page.id] = indices
+                end
                 need(not page_ids[page.id], context .. ": duplicate stable page identity")
                 page_ids[page.id], pages[#pages+1] = true, page
             end
@@ -509,6 +525,7 @@ function M.build(document, content, options)
             local event = common[tostring(id)]
             local identity = "reactor_" .. config.id .. ":common_" .. id
             if default(event.trigger, 0) ~= 0 then
+                if common_indices[id] then page_indices[identity] = {common=common_indices[id]} end
                 local page = {id="common", enabled=true, solid=false,
                     trigger=({[1]="autorun", [2]="parallel"})[event.trigger] or event.trigger,
                     commands=array(), rm_list=clone(event.list),
@@ -524,6 +541,17 @@ function M.build(document, content, options)
         need(not stable_ids["reactor_" .. config.id .. ":common_" .. id], "Common event " .. id .. ": duplicate stable identity")
     end
     local report = validator.project(bundle)
+    -- Validation speaks in executable row numbers. The editor shows the original author rows.
+    for _, diagnostics in ipairs({report.errors, report.warnings}) do
+        for _, issue in ipairs(diagnostics) do
+            local source = issue.source
+            if source and issue.index then
+                local indices = source.common and common_indices[source.common]
+                    or (page_indices[source.event] or {})[source.page]
+                if indices then issue.index = indices[issue.index] or issue.index end
+            end
+        end
+    end
     array(report.errors); array(report.warnings)
     bundle.validation = report
     if not report.ok then error({code="author_validation", message="Native Reactor validation failed", data=report}, 0) end

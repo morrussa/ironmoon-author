@@ -15,7 +15,7 @@ if ($Project) {
     $Project = (Resolve-Path -LiteralPath $Project).Path
     if (-not (Test-Path -LiteralPath (Join-Path $Project 'ironmoon.project.lua')) -and
         -not (Test-Path -LiteralPath (Join-Path $Project 'ironmoon.project.json'))) {
-        throw 'Choose an Ironmoon author project containing ironmoon.project.lua.'
+        throw 'Choose an RPG Rebuilder author project containing ironmoon.project.lua.'
     }
 }
 
@@ -66,4 +66,4 @@ try {
     $env:IRONMOON_DEFOLD_ROOT = $previousGameRoot
     $env:IRONMOON_EDITOR_ROOT = $previousEditorRoot
 }
-Write-Output "Started Ironmoon editor (pid $($editorProcess.Id))."
+Write-Output "Started RPG Rebuilder (pid $($editorProcess.Id))."

@@ -1,4 +1,4 @@
-// RPG Reactor - Project Controller
+// RPG Rebuilder - Project Controller
 // Handles project lifecycle: creating, opening, saving, closing projects
 
 class ProjectController {
@@ -70,7 +70,7 @@ class ProjectController {
     }
 
     updateWindowTitle() {
-        const appTitle = 'Ironmoon Author · Map & Story Editor';
+        const appTitle = 'RPG Rebuilder · Map & Story Editor';
         const gameTitle = this.currentProject
             ? (this.databaseManager.data.system?.gameTitle || this.currentProject.name || '')
             : '';
@@ -161,6 +161,7 @@ class ProjectController {
         }
 
         const token = crypto.randomBytes(32).toString('hex');
+        // The on-disk discriminator is shared with older clients that can open these projects.
         const lockData = JSON.stringify({
             app: 'RPG Reactor',
             pid: process.pid,
@@ -292,7 +293,7 @@ class ProjectController {
     _rejectProjectLock(projectPath, error, live = false) {
         if (error) console.warn('Could not acquire project lock:', error);
         const message = live
-            ? this._tt('This project is already open in another RPG Reactor instance.')
+            ? this._tt('This project is already open in another RPG Rebuilder instance.')
             : this._tt('The project lock could not be verified. The project was not opened.');
         if (typeof RRDialog !== 'undefined') {
             RRDialog.alert(message + `\n\n${projectPath}`, { title: this._t('menu.openProject'), kind: live ? 'warning' : 'error' });
@@ -677,7 +678,7 @@ class ProjectController {
                     const loadError = this.projectManager.lastLoadError || null;
                     this.logProjectOpen('manual-open:failed', { projectPath, loadError });
                     const details = loadError?.message ? `\n\n${loadError.message}` : '';
-                    RRDialog.alert(this._tt("Failed to load project. Make sure it's a valid RPG Reactor or RPG Maker project.") + `\n\n${projectPath}${details}`, { title: this._t('menu.openProject'), kind: 'error' });
+                    RRDialog.alert(this._tt("Failed to load project. Make sure it's a valid RPG Rebuilder or RPG Maker project.") + `\n\n${projectPath}${details}`, { title: this._t('menu.openProject'), kind: 'error' });
                     return;
                 }
 

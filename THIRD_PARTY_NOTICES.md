@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Ironmoon Author retains the following upstream notices for attribution.
+RPG Rebuilder retains the following upstream notices for attribution.
 The historical notice list also describes components removed from this focused
 snapshot; a mention here does not mean that the component or its assets are shipped.
 See the actual file inventory in `.public-files.json`.

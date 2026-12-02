@@ -1,4 +1,4 @@
-// RPG Reactor - UI Manager
+// RPG Rebuilder - UI Manager
 // Handles UI initialization, menus, keyboard shortcuts, and UI state management
 
 class UIManager {
@@ -319,12 +319,12 @@ class UIManager {
         }));
         helpMenu.append(new nw.MenuItem({ type: 'separator' }));
         helpMenu.append(new nw.MenuItem({
-            label: 'RPG Catalyst Forums',
-            click: () => nw.Shell.openExternal('https://rpgcatalyst.com')
+            label: 'RPG Rebuilder on GitHub',
+            click: () => nw.Shell.openExternal('https://github.com/morrussa/ironmoon-author')
         }));
         helpMenu.append(new nw.MenuItem({ type: 'separator' }));
         helpMenu.append(new nw.MenuItem({
-            label: 'About RPG Reactor',
+            label: 'About RPG Rebuilder',
             click: () => this.callbacks.showAbout()
         }));
 
@@ -432,7 +432,7 @@ class UIManager {
 
             // Database and modal editors own their shortcuts. Do not let map/event
             // shortcuts bleed into them from this global capture handler.
-            if (this.isEditorModalOpenForGlobalShortcuts()) {
+            if (e.target?.closest?.('#event-editor-modal, #database-viewer') || this.isEditorModalOpenForGlobalShortcuts()) {
                 return;
             }
 
@@ -744,7 +744,7 @@ class UIManager {
         let reload = false;
         try {
             reload = await window.RRDialog.confirm(
-                `${tt('Reload RPG Reactor and simulate a browser restart?')}\n\n${tt('Any unsaved changes will be lost.')}`,
+                `${tt('Reload RPG Rebuilder and simulate a browser restart?')}\n\n${tt('Any unsaved changes will be lost.')}`,
                 { title: tt('Reload Application?'), ok: tt('Reload'), danger: true }
             );
         } finally {

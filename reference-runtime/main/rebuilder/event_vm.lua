@@ -21,6 +21,9 @@
 -- is in parameters[2]; its 505 annotations must not be executed a second time.
 -- Source rows and jump indexes are never stored in the VM or in a save.
 local M = { VERSION = 1, DEFAULT_BUDGET = 256, MAX_BUDGET = 4096 }
+-- Indexes contain addresses only, never a reference back to the weak key.
+-- Running sources are immutable; replace their rows or revision when editing.
+local programs = setmetatable({}, { __mode = "k" })
 
 local floor = math.floor
 local structural = {
@@ -176,7 +179,7 @@ end
 local function index_rows(rows)
     local count = array_size(rows, "raw command list")
     local index = {
-        rows = rows, count = count, blocks = {}, scopes = {}, owner = {},
+        count = count, blocks = {}, scopes = {}, owner = {},
         next_pc = {}, grouped = {}, arm_next = {}, breaks = {},
     }
     for pc = 1, count do
@@ -292,13 +295,21 @@ local function index_rows(rows)
     return index
 end
 
-local function bind(source, api, cache)
+local function bind(source, api, cache, fresh)
     check(type(api) == "table" and type(api.resolve) == "function", "api.resolve is required")
     local rows, revision = api.resolve(copy(source))
     check(rows ~= nil, "source not found")
     check(revision == nil or type(revision) == "string" or type(revision) == "number", "invalid source revision")
-    local index = cache[rows]
-    if not index then index = index_rows(rows); cache[rows] = index end
+    local binding = cache[rows]
+    if not binding or binding.revision ~= revision then
+        local cached = not fresh and programs[rows]
+        local index = cached and cached.revision == revision and cached.index or index_rows(rows)
+        programs[rows] = { revision = revision, index = index }
+        binding = { rows = rows, revision = revision }
+        for key, value in pairs(index) do binding[key] = value end
+        cache[rows] = binding
+    end
+    local index = binding
     local signature = fingerprint({ source = source, rows = index.fingerprint, revision = revision })
     return index, signature
 end
@@ -307,7 +318,7 @@ local function leaf(code)
     return not structural[code] and not continuation[code] and code ~= 102 and code ~= 301
 end
 
-local function validate(vm, api, allow_unbound)
+local function validate(vm, api, allow_unbound, fresh)
     keys(vm, { version = true, source = true, frames = true, pending = true, done = true }, "VM")
     check(vm.version == M.VERSION, "unsupported save version")
     check(type(vm.done) == "boolean", "invalid completion flag")
@@ -325,7 +336,7 @@ local function validate(vm, api, allow_unbound)
             check(not active_common[common], "recursive common-event call " .. common)
             active_common[common] = true
         end
-        local index, signature = bind(frame.source, api, cache)
+        local index, signature = bind(frame.source, api, cache, fresh)
         bindings[at], signatures[at] = index, signature
         check(integer(frame.pc) and frame.pc >= 1 and frame.pc <= index.count + 1, "invalid frame pc")
         check(not index.grouped[frame.pc], "cursor points inside continuation rows")
@@ -659,13 +670,13 @@ end
 
 function M.pack(vm, api)
     local saved = copy(vm)
-    validate(saved, api, true)
+    validate(saved, api, true, true)
     return saved
 end
 
 function M.restore(saved, api)
     local vm = copy(saved)
-    validate(vm, api, false)
+    validate(vm, api, false, true)
     return vm
 end
 
