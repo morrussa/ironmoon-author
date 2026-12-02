@@ -320,7 +320,7 @@ class UIManager {
         helpMenu.append(new nw.MenuItem({ type: 'separator' }));
         helpMenu.append(new nw.MenuItem({
             label: 'RPG Rebuilder on GitHub',
-            click: () => nw.Shell.openExternal('https://github.com/morrussa/ironmoon-author')
+            click: () => nw.Shell.openExternal('https://github.com/morrussa/rpg-rebuilder')
         }));
         helpMenu.append(new nw.MenuItem({ type: 'separator' }));
         helpMenu.append(new nw.MenuItem({

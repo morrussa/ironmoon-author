@@ -3,8 +3,8 @@ const fs = require('node:fs'), path = require('node:path'), crypto = require('no
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const allowedRemotes = new Set([
-    'https://github.com/morrussa/ironmoon-author.git',
-    'git@github.com:morrussa/ironmoon-author.git',
+    'https://github.com/morrussa/rpg-rebuilder.git',
+    'git@github.com:morrussa/rpg-rebuilder.git',
 ]);
 const binary = /\.(png|ico|wasm|svg|jpg|jpeg|webp|gif|wav|ogg|mp3|zip|7z|pdf)$/i;
 const forbidden = /(^|\/)(node_modules|nwjs-win|\.local|\.ironmoon-local|\.ironmoon|_local|build|dist|save)(\/|$)|(^|\/)\.env($|\.)|(^|\/)(id_rsa|id_ed25519)$|\.(pfx|p12|pem|key)$/i;

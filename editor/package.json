@@ -53,11 +53,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/morrussa/ironmoon-author.git"
+    "url": "git+https://github.com/morrussa/rpg-rebuilder.git"
   },
-  "homepage": "https://github.com/morrussa/ironmoon-author#readme",
+  "homepage": "https://github.com/morrussa/rpg-rebuilder#readme",
   "bugs": {
-    "url": "https://github.com/morrussa/ironmoon-author/issues"
+    "url": "https://github.com/morrussa/rpg-rebuilder/issues"
   },
   "engines": {
     "node": ">=22"
